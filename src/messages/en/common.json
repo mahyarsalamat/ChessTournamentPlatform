@@ -1,0 +1,17 @@
+{
+  "brand": "Chess Arena",
+  "demo": "Demo version · All payments are simulated.",
+  "skip": "Skip to content",
+  "comingSoon": "This page will be available in a later step.",
+  "loading": "Loading…",
+  "language": "فارسی",
+  "shortLanguage": "فا",
+  "switchLanguage": "Switch to Persian",
+  "jalali": "Jalali",
+  "gregorian": "Gregorian",
+  "changeCalendar": "Switch to the {calendar} calendar",
+  "light": "Use light theme",
+  "dark": "Use dark theme",
+  "toman": "Toman",
+  "rial": "Rial"
+}

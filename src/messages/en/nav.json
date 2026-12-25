@@ -1,0 +1,10 @@
+{
+  "main": "Main navigation",
+  "home": "Home",
+  "tournaments": "Tournaments",
+  "wallet": "Wallet",
+  "profile": "Profile",
+  "login": "Log in",
+  "blog": "Blog",
+  "guide": "Demo guide"
+}

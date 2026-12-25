@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f7f5;
+  --surface: #ffffff;
+  --text: #16211c;
+  --muted: #53615a;
+  --line: #e0e6e2;
+  --primary: #0f6b4f;
+  --on-primary: #ffffff;
+  --soft: #e5f1ec;
+  --accent: #f2b441;
+  --on-accent: #2a1c00;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1519;
+  --surface: #182127;
+  --text: #e8eeeb;
+  --muted: #9fada7;
+  --line: #28353c;
+  --primary: #46c598;
+  --on-primary: #05231a;
+  --soft: #1b332d;
+  --accent: #f2b441;
+  --on-accent: #2a1c00;
+}
+
+[data-palette="navy"][data-theme="light"] {
+  --primary: #1f4e8c;
+  --soft: #e6eef8;
+}
+
+[data-palette="navy"][data-theme="dark"] {
+  --primary: #85b3f5;
+  --on-primary: #081b33;
+  --soft: #1c2c42;
+}
+
+@theme inline {
+  --font-sans: var(--font-vazirmatn), sans-serif;
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--on-primary);
+  --color-secondary: var(--soft);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--bg);
+  --color-muted-foreground: var(--muted);
+  --color-soft: var(--soft);
+  /* Keep shadcn's generic hover states separate from the reserved gold accent. */
+  --color-accent: var(--soft);
+  --color-accent-foreground: var(--primary);
+  --color-highlight: var(--accent);
+  --color-highlight-foreground: var(--on-accent);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--primary);
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.125rem;
+}
+
+@layer base {
+  * { border-color: var(--line); }
+  html { background: var(--bg); color: var(--text); }
+  body { @apply font-sans; font-size: 1rem; }
+  html[lang="fa"] body { line-height: 1.7; }
+  :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+  button { cursor: pointer; }
+  svg { flex-shrink: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .shell { @apply mx-auto w-full max-w-[1200px] px-4 sm:px-6; }
+  .checkerboard {
+    background-image: conic-gradient(from 90deg, transparent 25%,
+      color-mix(in srgb, var(--primary) 3%, transparent) 0 50%, transparent 0 75%,
+      color-mix(in srgb, var(--primary) 3%, transparent) 0);
+    background-size: 40px 40px;
+  }
+  .control {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-1.5 text-sm hover:bg-soft hover:text-primary sm:px-3;
+  }
+  .action {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-bold text-primary-foreground hover:brightness-95;
+  }
+  .bottom-nav { padding-block-end: env(safe-area-inset-bottom); }
+  @media (width < 64rem) {
+    body { padding-block-end: calc(4.5rem + env(safe-area-inset-bottom)); }
+    html { scroll-padding-block-end: calc(5rem + env(safe-area-inset-bottom)); }
+  }
+}

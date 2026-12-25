@@ -1,0 +1,58 @@
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Navigation } from "@/components/navigation";
+import { DemoBanner, Footer, Header } from "@/components/shell";
+import { getCalendar } from "@/lib/calendar";
+import { ThemeScript } from "@/components/theme-toggle";
+import { palette } from "@/lib/theme";
+import "../globals.css";
+
+const vazirmatn = localFont({
+  src: [
+    { path: "../fonts/Vazirmatn-Regular.woff2", weight: "400" },
+    { path: "../fonts/Vazirmatn-Bold.woff2", weight: "700" },
+  ],
+  variable: "--font-vazirmatn",
+  display: "swap",
+});
+
+export const viewport: Viewport = { viewportFit: "cover" };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("common");
+  return { title: t("brand") };
+}
+
+export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
+  const locale = await getLocale();
+  const calendar = await getCalendar(locale);
+  const t = await getTranslations("common");
+  return (
+    <html
+      lang={locale}
+      dir={locale === "fa" ? "rtl" : "ltr"}
+      data-theme="light"
+      data-palette={palette}
+      className={vazirmatn.variable}
+      suppressHydrationWarning
+    >
+      <head><ThemeScript /></head>
+      <body className="flex min-h-dvh flex-col">
+        <NextIntlClientProvider>
+          <a href="#main" className="sr-only focus:fixed focus:start-4 focus:top-4 focus:z-20 focus:not-sr-only focus:rounded-md focus:bg-card focus:p-3">
+            {t("skip")}
+          </a>
+          <DemoBanner />
+          <Header calendar={calendar} />
+          <main id="main" tabIndex={-1} className="shell grid flex-1 place-items-center py-10">
+            {children}
+          </main>
+          <Footer />
+          <Navigation mobile />
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

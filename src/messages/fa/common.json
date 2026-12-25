@@ -1,0 +1,17 @@
+{
+  "brand": "میدان شطرنج",
+  "demo": "نسخهٔ نمایشی · همهٔ پرداخت‌ها آزمایشی‌اند.",
+  "skip": "پرش به محتوای اصلی",
+  "comingSoon": "این صفحه در مراحل بعدی آماده می‌شود.",
+  "loading": "در حال بارگذاری…",
+  "language": "English",
+  "shortLanguage": "EN",
+  "switchLanguage": "تغییر زبان به انگلیسی",
+  "jalali": "شمسی",
+  "gregorian": "میلادی",
+  "changeCalendar": "تغییر تقویم به {calendar}",
+  "light": "حالت روشن",
+  "dark": "حالت تیره",
+  "toman": "تومان",
+  "rial": "ریال"
+}
