@@ -1,3 +1,78 @@
+# Step 1 — Vercel deployment variant
+
+**2026-12-25 · Implemented locally.** The Step 0 app is prepared for a Vercel deployment from GitHub with an external PostgreSQL database and a temporary server-side ZarinPal sandbox connectivity probe. No Vercel project, managed database, or Iranian-network acceptance test was available in this workspace.
+
+## Implemented
+
+- Prisma uses `DATABASE_URL` for the pooled application connection and `DIRECT_URL` for direct Prisma migration access. `postinstall` runs `prisma generate`; the Vercel build does not run migrations.
+- `.env.example` documents every Step 1 variable with a comment: `DATABASE_URL`, `DIRECT_URL`, `APP_URL`, `NEXT_PUBLIC_DEMO`, `NATIONAL_ID_KEY`, `SESSION_SECRET`, `PAYMENT_PROVIDER`, `ZARINPAL_BASE_URL`, `ZARINPAL_MERCHANT_ID`, `STORAGE_PROVIDER`, `BLOB_READ_WRITE_TOKEN`, and `DEV_TEST_SECRET`.
+- Added temporary `GET /api/dev/zarinpal-test?secret=<DEV_TEST_SECRET>`. With the correct secret it sends a server-side ZarinPal v4 request using a fresh random UUID as `merchant_id`, amount `10000`, currency `IRR`, a description, and an `APP_URL` callback. Its JSON response contains only `httpStatus`, `code`, and `authorityStartsWithS`; the merchant ID is never returned or logged. Step 7 removes this route.
+- `/api/health` uses a dynamic Node.js route and executes `SELECT 1`, returning `200 {"ok":true}` only when the database is reachable and `503 {"ok":false}` otherwise.
+- Added `DEPLOY_VERCEL.md`, a numbered copy-paste deployment guide covering GitHub, managed PostgreSQL, Vercel, environment variables, Blob setup, first deployment, local production migration/seed, the test route, smoke testing, and Iranian-network checks.
+- Added `scripts/smoke.sh`, which accepts `BASE_URL` as an environment variable or argument and requires HTTP 200 on `/api/health`, `/fa`, and `/en` plus `{"ok":true}` on health. Git keeps the script's LF endings on Windows.
+
+## Intentionally not done
+
+- No later-step features were added. Authentication, tournament data, registrations, payment finalization, wallet operations, Vercel Blob implementation, and demo seed content remain deferred.
+- The temporary ZarinPal probe remains by explicit Step 1 instruction and must be removed in Step 7.
+- No managed database or Vercel deployment was created from this workspace, so the ZarinPal authority result and access from Iranian networks remain unverified.
+
+## Setup and commands
+
+Use Node 24. Set local values in the ignored `.env` after copying the example. Never commit credentials. For production deployment, follow `DEPLOY_VERCEL.md`, including its separate local migration and seed commands using the production `DIRECT_URL`.
+
+```powershell
+npm.cmd ci
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+# Fill in .env before continuing.
+npx.cmd prisma validate
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd test
+npm.cmd run build
+```
+
+The Vercel build runs `npm run build`, which generates Prisma and builds Next.js. Run `npm run db:migrate` (`prisma migrate deploy`) and then `npm run db:seed` only from the developer machine.
+
+For the deployed smoke check:
+
+```bash
+export BASE_URL='https://YOUR-PROJECT.vercel.app'
+bash scripts/smoke.sh
+read -rsp 'DEV_TEST_SECRET: ' DEV_TEST_SECRET; echo
+curl -sS --get --data-urlencode "secret=$DEV_TEST_SECRET" "$BASE_URL/api/dev/zarinpal-test"
+unset DEV_TEST_SECRET
+```
+
+If the deployed probe returns `authorityStartsWithS: false`, stop and report the three response fields to the project owner. Keep the secret and full request URL private.
+
+## Environment variables added/documented
+
+`DATABASE_URL`, `DIRECT_URL`, `APP_URL`, `NEXT_PUBLIC_DEMO`, `NATIONAL_ID_KEY`, `SESSION_SECRET`, `PAYMENT_PROVIDER`, `ZARINPAL_BASE_URL`, `ZARINPAL_MERCHANT_ID`, `STORAGE_PROVIDER`, `BLOB_READ_WRITE_TOKEN`, and `DEV_TEST_SECRET` are all documented in `.env.example` and the deployment guide.
+
+## Verification
+
+- `npm.cmd run lint` passed with zero warnings.
+- `npm.cmd run typecheck` passed after `next typegen` generated the current route types.
+- `npm.cmd test` passed: 17 tests in 4 files. Mocked gateway tests cover the secret guard, outgoing POST fields, fresh UUIDs, limited response fields, gateway errors, non-JSON responses and network failures.
+- `npm.cmd run postinstall` generated Prisma Client and `node --env-file=.env.example node_modules/prisma/build/index.js validate` passed.
+- `npm.cmd run build` passed. The first attempt was blocked by a Windows Prisma query-engine file lock held by existing local dev processes; those processes were stopped and the build was rerun successfully.
+- On disposable local PostgreSQL 16.16, `npm.cmd run db:migrate` applied the foundation migration with only `DIRECT_URL` reachable. `npm.cmd run db:seed` succeeded. With only `DATABASE_URL` reachable, `BASE_URL=http://127.0.0.1:3311/ bash scripts/smoke.sh` passed against the production build. The probe without a secret returned 401. After PostgreSQL stopped, health returned 503 and the smoke script exited 1 as expected. The temporary cluster was removed.
+- Human checks still required: valid HTTPS on `/fa` and `/en`, managed database-backed `{"ok":true}` from `/api/health`, `authorityStartsWithS: true` from the temporary Vercel route, and successful access on Iranian mobile data plus another Iranian network. This checkout has no Git remote configured.
+
+## Known issues and decisions
+
+- Step 1's requested probe uses a newly generated UUID for the gateway request's `merchant_id`, so `ZARINPAL_MERCHANT_ID` is documented for the later normal provider flow but is not used by this temporary probe.
+- Leave `DEV_TEST_SECRET` empty to disable the probe. Its URL contains the secret and may appear in access logs. Remove the secret and redeploy after testing. No callback handler or payment flow is included.
+- The seed is still intentionally empty from Step 0. The guide tells the operator to run it after migrations so the later seed can be added without changing the deployment procedure.
+- No new dependency was added. The existing `zod` dependency validates the probe query and the gateway response.
+
+## Installed versions
+
+Node **24.19.0**, npm **11.17.0**. Existing exact dependency pins remain unchanged: Next.js **16.5.3**, React **19.3.1**, next-intl **4.17.5**, Prisma and `@prisma/client` **6.19.3**, TypeScript **5.9.3**, Vitest **5.1.2**, ESLint **9.39.5**, Tailwind CSS **4.3.5**, and Zod **4.6.7**.
+
+---
+
 # Step 0 — Foundation
 
 **2026-12-25 · Complete locally.** Next.js runs with or without a database for the placeholder pages. A successful health check requires PostgreSQL. No managed database credentials or Vercel deployment were available for verification.
