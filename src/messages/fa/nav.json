@@ -6,5 +6,10 @@
   "profile": "پروفایل",
   "login": "ورود",
   "blog": "وبلاگ",
-  "guide": "راهنمای نسخهٔ نمایشی"
+  "guide": "راهنمای نسخهٔ نمایشی",
+  "registrations": "ثبت‌نام‌های من",
+  "panel": "پنل",
+  "logout": "خروج",
+  "accountMenu": "منوی حساب کاربری",
+  "loggedInAs": "وارد شده با {username}"
 }

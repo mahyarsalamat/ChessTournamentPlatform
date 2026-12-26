@@ -100,11 +100,100 @@
     @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-1.5 text-sm hover:bg-soft hover:text-primary sm:px-3;
   }
   .action {
-    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-bold text-primary-foreground hover:brightness-95;
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-bold text-primary-foreground hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60;
   }
+  .action-outline {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md border bg-card px-4 text-sm font-bold text-foreground hover:bg-soft hover:text-primary disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .field {
+    @apply min-h-11 w-full rounded-md border border-input bg-card px-3 py-2 text-base text-foreground placeholder:text-muted-foreground;
+  }
+  .field:hover:not(:disabled):not([readonly]) { border-color: color-mix(in srgb, var(--primary) 45%, var(--line)); }
+  .field:focus-visible { border-color: var(--primary); outline: 3px solid var(--primary); outline-offset: 1px; }
+  .field[aria-invalid="true"] { border-color: #dc2626; }
+  .field[readonly] { background: var(--bg); }
+  .field:disabled { cursor: not-allowed; opacity: 0.6; }
+  [data-theme="dark"] .field[aria-invalid="true"] { border-color: #f87171; }
+  .field-label { @apply mb-1.5 block text-sm font-bold; }
   .bottom-nav { padding-block-end: env(safe-area-inset-bottom); }
   @media (width < 64rem) {
     body { padding-block-end: calc(4.5rem + env(safe-area-inset-bottom)); }
     html { scroll-padding-block-end: calc(5rem + env(safe-area-inset-bottom)); }
   }
+}
+
+/* react-multi-date-picker theme, mapped onto the app's tokens. */
+html .chess-datepicker.rmdp-wrapper {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 36px #10251a24;
+  color: var(--text);
+  padding: 6px;
+  z-index: 40;
+}
+html .chess-datepicker .rmdp-header-values {
+  color: var(--text);
+  font-weight: 700;
+}
+html .chess-datepicker .rmdp-week-day {
+  color: var(--muted);
+  font-size: 12px;
+}
+html .chess-datepicker .rmdp-day {
+  color: var(--text);
+}
+html .chess-datepicker .rmdp-day span {
+  border-radius: 9999px;
+  font-size: 13px;
+}
+html .chess-datepicker .rmdp-day.rmdp-today span {
+  background-color: var(--soft);
+  color: var(--primary);
+  font-weight: 700;
+}
+html .chess-datepicker .rmdp-day.rmdp-selected span:not(.highlight) {
+  background-color: var(--primary);
+  box-shadow: none;
+  color: var(--on-primary);
+  font-weight: 700;
+}
+html .chess-datepicker .rmdp-day.rmdp-deactive,
+html .chess-datepicker .rmdp-day.rmdp-disabled {
+  color: var(--muted);
+  opacity: 0.55;
+}
+html .chess-datepicker .rmdp-day.rmdp-deactive.rmdp-selected span {
+  background-color: color-mix(in srgb, var(--primary) 55%, transparent);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  html .chess-datepicker .rmdp-day:not(.rmdp-disabled, .rmdp-day-hidden) span:hover {
+    background-color: var(--soft);
+    color: var(--primary);
+  }
+}
+html .chess-datepicker .rmdp-arrow {
+  border-color: var(--primary);
+}
+html .chess-datepicker .rmdp-arrow-container:hover {
+  background-color: var(--soft);
+  box-shadow: none;
+}
+html .chess-datepicker .rmdp-arrow-container:hover .rmdp-arrow {
+  border-color: var(--primary);
+}
+html .chess-datepicker .rmdp-border-top {
+  border-top-color: var(--line);
+}
+html .chess-datepicker .rmdp-ep-arrow:after {
+  background-color: var(--surface);
+}
+html .chess-datepicker .rmdp-day-hidden,
+html .chess-datepicker .rmdp-day-hidden:hover span {
+  background-color: transparent;
+  color: transparent;
+}
+html .chess-datepicker .rmdp-calendar {
+  padding: 4px;
 }

@@ -3,5 +3,8 @@
   "missing": "Check the address or return to the home page.",
   "failed": "This page couldn’t load",
   "retry": "Try again",
-  "home": "Back to home"
+  "home": "Back to home",
+  "accessDenied": "Access denied",
+  "accessDeniedText": "This page is only available to organizers and administrators.",
+  "goProfile": "Go to your profile"
 }

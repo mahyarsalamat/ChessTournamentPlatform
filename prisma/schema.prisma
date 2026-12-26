@@ -14,6 +14,11 @@ enum Role {
   ADMIN
 }
 
+enum Gender {
+  MALE
+  FEMALE
+}
+
 model User {
   id           String    @id @default(cuid())
   username     String    @unique
@@ -21,6 +26,7 @@ model User {
   phone        String?
   email        String?
   role         Role      @default(PLAYER)
+  profile      Profile?
   sessions     Session[]
   createdAt    DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
@@ -42,30 +48,73 @@ model Session {
   @@index([expiresAt])
 }
 
+model Profile {
+  id                   String    @id @default(cuid())
+  userId               String    @unique
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  firstName            String?
+  lastName             String?
+  birthDate            DateTime? @db.Date
+  gender               Gender?
+  nationalIdEnc        String?
+  federationCode       String?
+  fideId               String?
+  ratingClassical      Int?
+  ratingRapid          Int?
+  ratingBlitz          Int?
+  clubs                String?
+  provinceId           String?
+  province             Province? @relation(fields: [provinceId], references: [id], onDelete: SetNull)
+  cityId               String?
+  city                 City?     @relation(fields: [cityId], references: [id], onDelete: SetNull)
+  notificationsEnabled Boolean   @default(true)
+  createdAt            DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@index([provinceId])
+  @@index([cityId])
+  @@index([fideId])
+  @@index([federationCode])
+  @@index([createdAt])
+}
+
 model Province {
-  id        String   @id @default(cuid())
-  nameFa    String   @unique
-  nameEn    String   @unique
+  id        String    @id @default(cuid())
+  nameFa    String    @unique
+  nameEn    String    @unique
   lat       Float
   lng       Float
   cities    City[]
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  profiles  Profile[]
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
 }
 
 model City {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   provinceId String
-  province   Province @relation(fields: [provinceId], references: [id])
+  province   Province  @relation(fields: [provinceId], references: [id])
   nameFa     String
   nameEn     String
   lat        Float
   lng        Float
-  createdAt  DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+  profiles   Profile[]
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @db.Timestamptz(3)
 
   @@unique([provinceId, nameFa])
   @@index([provinceId, nameEn])
   @@index([nameFa])
   @@index([nameEn])
+}
+
+// Database-backed sliding-window counters. Serverless instances share no memory.
+model RateLimitEvent {
+  id        String   @id @default(cuid())
+  bucket    String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([bucket, createdAt])
+  @@index([createdAt])
 }

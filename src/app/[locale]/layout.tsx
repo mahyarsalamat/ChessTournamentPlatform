@@ -4,6 +4,9 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Navigation } from "@/components/navigation";
 import { DemoBanner, Footer, Header } from "@/components/shell";
+import { ToastProvider } from "@/components/toast";
+import { SessionProvider } from "@/lib/auth/client";
+import { getCurrentUser } from "@/lib/auth/session";
 import { getCalendar } from "@/lib/calendar";
 import { ThemeScript } from "@/components/theme-toggle";
 import { palette } from "@/lib/theme";
@@ -29,6 +32,8 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   const locale = await getLocale();
   const calendar = await getCalendar(locale);
   const t = await getTranslations("common");
+  const user = await getCurrentUser();
+  const sessionUser = user ? { id: user.id, username: user.username, role: user.role } : null;
   return (
     <html
       lang={locale}
@@ -41,16 +46,20 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
       <head><ThemeScript /></head>
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider>
-          <a href="#main" className="sr-only focus:fixed focus:start-4 focus:top-4 focus:z-20 focus:not-sr-only focus:rounded-md focus:bg-card focus:p-3">
-            {t("skip")}
-          </a>
-          <DemoBanner />
-          <Header calendar={calendar} />
-          <main id="main" tabIndex={-1} className="shell grid flex-1 place-items-center py-10">
-            {children}
-          </main>
-          <Footer />
-          <Navigation mobile />
+          <SessionProvider user={sessionUser}>
+            <ToastProvider>
+              <a href="#main" className="sr-only focus:fixed focus:start-4 focus:top-4 focus:z-20 focus:not-sr-only focus:rounded-md focus:bg-card focus:p-3">
+                {t("skip")}
+              </a>
+              <DemoBanner />
+              <Header calendar={calendar} />
+              <main id="main" tabIndex={-1} className="shell grid flex-1 place-items-center py-10">
+                {children}
+              </main>
+              <Footer />
+              <Navigation mobile />
+            </ToastProvider>
+          </SessionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -1,7 +1,8 @@
-import { BookOpen, ChessKnight, Info, LogIn, Newspaper } from "lucide-react";
+import { BookOpen, ChessKnight, Info, Newspaper } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/lib/i18n/navigation";
 import type { Calendar } from "@/lib/dates";
+import { HeaderAuth } from "./header-auth";
 import { Navigation } from "./navigation";
 import { Preferences } from "./preferences";
 
@@ -31,10 +32,7 @@ export function Header({ calendar }: { calendar: Calendar }) {
         <div className="flex items-center gap-2 sm:gap-4">
           <Preferences calendar={calendar} />
           <span className="hidden h-6 border-s sm:block" aria-hidden />
-          <Link href="/login" className="action">
-            <LogIn size={18} className="hidden sm:block rtl:-scale-x-100" aria-hidden />
-            {t("nav.login")}
-          </Link>
+          <HeaderAuth />
         </div>
       </div>
     </header>

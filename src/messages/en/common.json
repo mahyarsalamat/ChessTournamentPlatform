@@ -13,5 +13,8 @@
   "light": "Use light theme",
   "dark": "Use dark theme",
   "toman": "Toman",
-  "rial": "Rial"
+  "rial": "Rial",
+  "dismiss": "Dismiss",
+  "notifications": "Notifications",
+  "clear": "Clear"
 }

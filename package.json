@@ -2,7 +2,9 @@
   "name": "chess-tournament-platform",
   "version": "0.1.0",
   "private": true,
-  "engines": { "node": "24.x" },
+  "engines": {
+    "node": "24.x"
+  },
   "overrides": {
     "@prisma/config": {
       "deepmerge-ts": "8.0.3",
@@ -20,9 +22,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:migrate": "prisma migrate deploy",
-    "db:seed": "node prisma/seed.ts"
+    "db:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env prisma/seed.ts"
   },
   "dependencies": {
+    "@node-rs/argon2": "2.2.2",
     "@prisma/client": "6.19.3",
     "cn": "0.5.2",
     "lucide-react": "1.96.0",
@@ -31,6 +34,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "7.94.0",
+    "react-multi-date-picker": "4.5.2",
     "zod": "4.6.7"
   },
   "devDependencies": {
