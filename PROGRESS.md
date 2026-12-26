@@ -1,3 +1,7 @@
+# A2 — Registration dialog
+- Tournament CTAs, editable profile prefill, consent, dorm selection, live A1 quotes and seat reservations in fa/en.
+- Owner-only `/[locale]/pay/[registrationId]` shows the reservation summary. Payment is deferred.
+
 # A1 — Registration engine
 - `src/lib/registration/quote.ts`: `quoteRegistration`, `reservationExpiresAt`; integer Toman, Tehran start date, time-control rating.
 - `src/lib/registration/index.ts`: `reserveRegistration`, `cancelReservation`, `getAvailability`; reuses `reservedUntil`, `totalToman`, `formSnapshot`.

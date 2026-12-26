@@ -14,12 +14,16 @@ import { CopyAddressButton } from "@/components/tournaments/copy-address-button"
 import { DormList } from "@/components/tournaments/dorm-list";
 import { DocumentCard } from "@/components/tournaments/document-card";
 import { OrganizerCard } from "@/components/tournaments/organizer-card";
-import { RegistrationAction } from "@/components/tournaments/registration-action";
+import { RegistrationFlow } from "@/components/registration/registration-flow";
+import { prisma } from "@/lib/db";
+import { activeRegistrationWhere } from "@/modules/tournaments/capacity";
 import { ResultsSection } from "@/components/tournaments/results-section";
 import { SectionsTable } from "@/components/tournaments/sections-table";
 import { TournamentDetailSkeleton } from "@/components/tournaments/tournament-detail-skeleton";
 import { AudienceChips, ModeBadge, TimeControlBadge } from "@/components/tournaments/badges";
+import { getCurrentUser } from "@/lib/auth/session";
 import { getCalendar } from "@/lib/calendar";
+import { tehranDateIso } from "@/lib/age";
 import { formatDateTime } from "@/lib/dates";
 import { safeHttpUrl } from "@/lib/files";
 import { Link } from "@/lib/i18n/navigation";
@@ -30,6 +34,8 @@ import {
   getTournamentSeo,
   publishedTournamentExists,
 } from "@/modules/tournaments/service";
+import { getProfileForRegistration } from "@/modules/profiles/queries";
+import { getProvinceOptions } from "@/modules/profiles/queries";
 
 type TournamentPageProps = {
   params: Promise<{ slug: string }>;
@@ -94,12 +100,41 @@ export default async function TournamentPage({ params }: TournamentPageProps) {
 
 async function TournamentDetail({ slug }: { slug: string }) {
   const locale = await getLocale();
-  const [t, calendar, tournament] = await Promise.all([
+  const [t, calendar, tournament, user, provinces] = await Promise.all([
     getTranslations("tournaments"),
     getCalendar(locale),
     getTournamentBySlug(slug),
+    getCurrentUser(),
+    getProvinceOptions(),
   ]);
   if (!tournament) notFound();
+
+  const [profile, account, active] = user ? await Promise.all([
+    getProfileForRegistration(user.id),
+    prisma.user.findUnique({ where: { id: user.id }, select: { phone: true } }),
+    prisma.registration.findFirst({
+      where: { userId: user.id, tournamentId: tournament.id, ...activeRegistrationWhere(new Date()) },
+      select: { id: true, status: true },
+    }),
+  ]) : [null, null, null];
+  const prefill = profile
+    ? {
+        firstName: profile.firstName,
+        lastName: profile.lastName,
+        birthDate: profile.birthDate,
+        gender: profile.gender,
+        nationalId: tournament.requiredFields.includes("nationalId") ? profile.nationalId : null,
+        federationCode: profile.federationCode,
+        fideId: profile.fideId,
+        ratingClassical: profile.ratingClassical,
+        ratingRapid: profile.ratingRapid,
+        ratingBlitz: profile.ratingBlitz,
+        clubs: profile.clubs,
+        provinceId: profile.provinceId,
+        cityId: profile.cityId,
+        phone: account?.phone ?? null,
+      }
+    : null;
 
   const title = localizedText(locale, tournament.titleFa, tournament.titleEn);
   const description = localizedTextOrNull(locale, tournament.descriptionFa, tournament.descriptionEn);
@@ -236,9 +271,14 @@ async function TournamentDetail({ slug }: { slug: string }) {
             </div>
           </div>
           <div className="hidden shrink-0 lg:block">
-            <RegistrationAction
-              state={tournament.registration}
-              isFull={tournament.seats.isFull}
+            <RegistrationFlow
+              tournament={tournament}
+              prefill={prefill}
+              provinces={provinces}
+              calendar={calendar}
+              locale={locale}
+              today={tehranDateIso()}
+              active={active}
               opensOnLabel={opensOnLabel}
               variant="header"
             />
@@ -297,9 +337,14 @@ async function TournamentDetail({ slug }: { slug: string }) {
 
       <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 border-t bg-card/95 px-4 py-2.5 shadow-[0_-8px_24px_#10251a1f] backdrop-blur lg:hidden">
         <div className="mx-auto w-full max-w-[1200px]">
-          <RegistrationAction
-            state={tournament.registration}
-            isFull={tournament.seats.isFull}
+          <RegistrationFlow
+            tournament={tournament}
+            prefill={prefill}
+            provinces={provinces}
+            calendar={calendar}
+            locale={locale}
+            today={tehranDateIso()}
+            active={active}
             opensOnLabel={opensOnLabel}
             variant="bar"
           />

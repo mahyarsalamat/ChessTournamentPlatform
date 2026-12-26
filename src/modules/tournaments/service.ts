@@ -296,6 +296,7 @@ export type TournamentDetailData = {
   registrationOpensAt: Date;
   registrationClosesAt: Date;
   chessResultsUrl: string | null;
+  requiredFields: string[];
   audience: AudienceLabel[];
   seats: SeatsSummary;
   registration: RegistrationState;
@@ -324,6 +325,7 @@ function detailSelect(now: Date) {
     registrationOpensAt: true,
     registrationClosesAt: true,
     chessResultsUrl: true,
+    requiredFields: true,
     womenOnly: true,
     seniorsMinAge: true,
     maxAge: true,
@@ -493,6 +495,7 @@ export async function getTournamentBySlug(
     registrationOpensAt: row.registrationOpensAt,
     registrationClosesAt: row.registrationClosesAt,
     chessResultsUrl: safeHttpUrl(row.chessResultsUrl),
+    requiredFields: row.requiredFields,
     audience: audienceLabels(
       {
         womenOnly: row.womenOnly,
