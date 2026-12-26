@@ -50,7 +50,7 @@ enum TournamentFileRole {
 }
 
 enum RegistrationStatus {
-  PENDING_PAYMENT
+  PENDING_PAYMENT @map("RESERVED")
   CONFIRMED
   CANCELED
   EXPIRED
@@ -259,6 +259,8 @@ model FeeRule {
   gender        Gender?
   maxAge        Int?
   minAge        Int?
+  ratingMin     Int?
+  ratingMax     Int?
   isDefault     Boolean           @default(false)
   registrations Registration[]
   createdAt     DateTime          @default(now()) @db.Timestamptz(3)
@@ -347,6 +349,7 @@ model Registration {
   status            RegistrationStatus
   reservedUntil      DateTime?          @db.Timestamptz(3)
   formSnapshot      Json
+  feeBreakdown      Json               @default("[]")
   feeRuleId         String
   feeRule           FeeRule            @relation(fields: [feeRuleId], references: [id], onDelete: Restrict)
   entryFeeToman     Int

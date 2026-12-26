@@ -1,3 +1,9 @@
+# A1 — Registration engine
+- `src/lib/registration/quote.ts`: `quoteRegistration`, `reservationExpiresAt`; integer Toman, Tehran start date, time-control rating.
+- `src/lib/registration/index.ts`: `reserveRegistration`, `cancelReservation`, `getAvailability`; reuses `reservedUntil`, `totalToman`, `formSnapshot`.
+- `prisma/schema.prisma`, `prisma/migrations/20261227000000_registration_engine/migration.sql`: `FeeRule.ratingMin/ratingMax`, `Registration.feeBreakdown`, Prisma `PENDING_PAYMENT` maps to SQL `RESERVED`, partial unique index.
+- `src/lib/registration/quote.test.ts`: Vitest; concurrency test skipped (no configured test database). Fresh PostgreSQL migration and seed passed.
+
 # Step 5 — Organizer panel and admin panel
 
 **2026-12-26 · Implemented locally.** The panel shell, organizer tournament management, panel registrations with CSV export, organizer profile editing, and the admin users/tournaments/registrations/money areas are implemented in Persian and English. Verification used a disposable local PostgreSQL database (since dropped) and a production build; no Vercel deployment, managed database or real Iranian device/network check was available in this workspace.
