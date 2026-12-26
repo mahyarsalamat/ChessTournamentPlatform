@@ -122,7 +122,7 @@ export function OrganizerProfileForm({
         <h2 id="org-logo-title" className="font-bold">{t("organizerProfile.logo")}</h2>
         {logoFileId ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={`/api/files/${logoFileId}`} alt={t("organizerProfile.currentLogo")} className="mt-3 max-h-32 rounded-md border object-contain" />
+          <img src={`/api/files/${logoFileId}`} alt={t("organizerProfile.currentLogo")} width={160} height={80} className="mt-3 h-auto max-h-32 w-auto max-w-full rounded-md border object-contain" />
         ) : (
           <p className="mt-2 text-sm text-muted-foreground">{t("empty")}</p>
         )}

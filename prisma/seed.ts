@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { hash } from "@node-rs/argon2";
@@ -16,6 +16,7 @@ import {
   validateUpload,
   type UploadKind,
 } from "../src/lib/uploads.ts";
+import { DEMO_ADMIN_USERNAME, DEMO_PASSWORD, DEMO_PLAYER_USERNAME } from "../src/lib/demo-accounts.ts";
 import { createStorageProvider, type StorageProvider } from "../src/providers/storage/index.ts";
 
 type SeedCity = [nameFa: string, nameEn: string, lat: number, lng: number];
@@ -28,8 +29,7 @@ type SeedProvince = {
 };
 type SeedData = { provinces: SeedProvince[] };
 
-/** Shared password for the demo accounts. Documented in README.md. */
-const DEMO_PASSWORD = "ChessDemo2026";
+/** Shared password for the demo accounts (see src/lib/demo-accounts.ts). */
 
 const ARGON2_OPTIONS = {
   // Algorithm.Argon2id (2); numeric because the package exports an ambient const enum.
@@ -39,8 +39,26 @@ const ARGON2_OPTIONS = {
   parallelism: 1,
 } as const;
 
-const seedData = JSON.parse(readFileSync(new URL("./seed-data.json", import.meta.url), "utf8")) as SeedData;
-const assetsDir = fileURLToPath(new URL("../seed-assets", import.meta.url));
+function seedDir(): string {
+  return path.dirname(fileURLToPath(import.meta.url));
+}
+
+function loadSeedData(): SeedData {
+  try {
+    return JSON.parse(readFileSync(path.join(seedDir(), "seed-data.json"), "utf8")) as SeedData;
+  } catch {
+    // Bundled server code (demo reset) resolves files from the project root.
+    return JSON.parse(readFileSync(path.join(process.cwd(), "prisma", "seed-data.json"), "utf8")) as SeedData;
+  }
+}
+
+function resolveAssetsDir(): string {
+  const besideSeed = path.join(seedDir(), "..", "seed-assets");
+  return existsSync(besideSeed) ? besideSeed : path.join(process.cwd(), "seed-assets");
+}
+
+const seedData = loadSeedData();
+const assetsDir = resolveAssetsDir();
 const FILLER_USERNAME_PREFIX = "filler_player_";
 const FILLER_COUNT = 12;
 
@@ -1046,7 +1064,8 @@ function tournamentDates(spec: SeedTournament, now: Date) {
 
 // ---------------------------------------------------------------------------
 
-async function main(): Promise<void> {
+/** Runs the full idempotent seed. Exported so the demo reset can reuse it. */
+export async function runSeed(): Promise<void> {
   assertSeedData(seedData);
   const prisma = new PrismaClient();
   const storage = createStorageProvider(process.env);
@@ -1116,8 +1135,8 @@ async function main(): Promise<void> {
       });
     }
 
-    const admin = await upsertUser("admin_demo", "ADMIN", { phone: "09120000001" });
-    const player = await upsertUser("player_demo", "PLAYER", { email: "player@example.com" });
+    const admin = await upsertUser(DEMO_ADMIN_USERNAME, "ADMIN", { phone: "09120000001" });
+    const player = await upsertUser(DEMO_PLAYER_USERNAME, "PLAYER", { email: "player@example.com" });
 
     // Organizers: one demo account per organizer profile, shared demo password.
     const organizerRows = new Map<string, { id: string; userId: string }>();
@@ -1511,7 +1530,12 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((error: unknown) => {
-  console.error("Seed failed:", error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-});
+const isSeedMain =
+  process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isSeedMain) {
+  runSeed().catch((error: unknown) => {
+    console.error("Seed failed:", error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  });
+}

@@ -20,7 +20,8 @@ export type PanelErrorCode =
   | "cannotChangeOwnRole"
   | "tournamentCanceled"
   | "userNotFound"
-  | "organizerNotFound";
+  | "organizerNotFound"
+  | "demoDisabled";
 
 export class PanelError extends Error {
   readonly code: PanelErrorCode;
@@ -35,7 +36,7 @@ export class PanelError extends Error {
     this.httpStatus =
       code === "unauthorized"
         ? 401
-        : code === "forbidden"
+        : code === "forbidden" || code === "demoDisabled"
           ? 403
           : code === "notFound" || code === "userNotFound" || code === "organizerNotFound"
             ? 404

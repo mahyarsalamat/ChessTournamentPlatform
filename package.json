@@ -22,7 +22,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:migrate": "prisma migrate deploy",
-    "db:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env prisma/seed.ts"
+    "db:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env prisma/seed.ts",
+    "db:reset-demo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env scripts/reset-demo.ts",
+    "check:messages": "node scripts/check-messages.mjs",
+    "crawl:links": "node scripts/crawl-links.mjs"
   },
   "dependencies": {
     "@node-rs/argon2": "2.2.2",

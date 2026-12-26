@@ -1,3 +1,86 @@
+# Step 7 — Final QA, demo guide, demo reset
+
+**2026-12-26 · Implemented locally on branch `step7-final-qa`.** The public demo guide, demo-data reset (CLI + admin button), sitemap + link/message checks, extended smoke script, and a full QA/security/performance pass are done. Verification used a disposable local PostgreSQL database (since dropped) and production builds; no Vercel deployment, managed database, Iranian-network check, or real-newcomer test was available in this workspace.
+
+**Precondition found in this codebase:** Steps 4 (player registration/checkout and wallet UI) and 6 (blog manager, featured manager, PWA) are **not present** — the tournament Register button still shows an informational placeholder, `/wallet` and `/registrations` are Step 2 placeholders, `/blog` is a placeholder, and there is no PWA manifest. Since this step must not add features, the demo guide describes scenarios 3–4 honestly (what to review and where seeded registrations/balances are visible) and lists the missing checkout/PWA/blog content under “not in this demo”. Building Step 4/6 UI here would have violated the step scope.
+
+## Implemented
+
+- **Demo guide** (`/demo-guide`, public, linked from the footer and now also from the demo banner, fa+en via new `demoGuide` message namespace): what the project is; a table of the three demo accounts (username, role, capabilities) with the shared password read from `src/lib/demo-accounts.ts` — the same constants the seed now imports; six step-by-step scenarios (browse/filter; sign up + profile; dormant registration review; wallet; organizer creates/publishes; admin commission + money report); language/calendar/theme help; an honest PWA note (not built in this version); the simulated-payments note; what is intentionally not in the demo (SMS/email, real payments, automatic chess-results reading, recommendations, subscriptions); and how to reset demo data.
+- **Demo reset** (`src/modules/admin/reset-demo.ts` + `demo-reset-guard.ts`): one core function backs both `npm run db:reset-demo` (`scripts/reset-demo.ts`) and `POST /api/panel/admin/reset-demo`. It requires `NEXT_PUBLIC_DEMO=true` and (for the API) the admin role, and the API additionally requires typing `RESET` (zod literal). It deletes user-generated data (ledger, wallet transactions, registrations, audit log, sessions, rate-limit events, tournaments, stored files, users), re-runs the exported seed (`runSeed` in `prisma/seed.ts`, with project-root path fallbacks so bundled server code can find `seed-data.json`/`seed-assets`; traced via `outputFileTracingIncludes` in `next.config.ts`), prunes unreferenced files including pre-reset storage objects, and writes a `DEMO_RESET` audit entry as the reseeded admin. The admin overview shows a “Reset demo data” section (demo mode only) whose dialog requires typing `RESET`, traps focus, and closes with Escape; after a reset the admin is signed out (sessions were cleared) and returned to login. Guard unit tests cover anonymous/player/organizer/admin × demo on/off.
+- **Automated checks:** `npm run check:messages` (`scripts/check-messages.mjs`) compares every fa/en message file key-by-key and exits non-zero on any mismatch — currently identical (742 keys across 12 namespaces). `/sitemap.xml` (`src/app/sitemap.ts`) lists static pages per locale plus published tournament and organizer slugs; `npm run crawl:links` (`scripts/crawl-links.mjs`) fetches it and reports any non-200 URL (44 URLs crawled, 0 failures locally). `scripts/smoke.sh` now also checks `/fa|en/tournaments`, `/fa|en/blog`, `/fa|en/demo-guide`, and one real tournament page discovered from the list (seeded-slug fallback).
+- **Removed the temporary probe:** `GET /api/dev/zarinpal-test` and its test are deleted (as Step 1 instructed for Step 7); `DEV_TEST_SECRET` was removed from `.env.example` and `DEPLOY_VERCEL.md`.
+- **README.md** rewritten for the final state: what the project is, stack, local run, deploy link (`DEPLOY_VERCEL.md` — the actual file; the prompt's `DEPLOY.md` name does not exist in this repo), environment variables, demo accounts, all scripts, implemented scope, and honest limitations.
+- **QA fixes found by the manual pass** (below): demo-banner link, tournament-card title links and organizer contact links now meet 44px touch targets; sort select got an `aria-label` (its visible label is hidden on mobile); tournaments results got an sr-only `h2` (heading order); header language/calendar accessible names now contain the visible text (label-in-name); a `sizes` attribute on document images and organizer avatars.
+
+## Intentionally not done
+
+- No new features (per instructions): no Step 4 checkout/wallet UI, no Step 6 blog/featured/PWA. The demo guide and README state this honestly.
+- No Vercel deployment was made from this workspace (no credentials/project available); deploy by pushing this branch and following `DEPLOY_VERCEL.md`, then run `scripts/smoke.sh` against the live URL.
+- Lighthouse was run locally against `127.0.0.1` production builds (see Performance); live-network numbers will differ on Vercel/Iranian networks.
+
+## Setup and commands
+
+```powershell
+npm.cmd ci
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+# Fill in DATABASE_URL, DIRECT_URL, NATIONAL_ID_KEY and SESSION_SECRET in .env. Set NEXT_PUBLIC_DEMO=true for the demo banner/reset.
+npx.cmd prisma validate
+npm.cmd run db:migrate
+npm.cmd run db:seed
+npm.cmd run dev -- --hostname 127.0.0.1 --port 3100
+```
+
+Final checks:
+
+```powershell
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd test
+npm.cmd run build
+npm.cmd run check:messages
+npm.cmd run db:reset-demo   # only with NEXT_PUBLIC_DEMO=true
+```
+
+With the production server running: `BASE_URL=http://127.0.0.1:3106 bash scripts/smoke.sh` and `node scripts/crawl-links.mjs http://127.0.0.1:3106`.
+
+## Environment variables
+
+No new variables. `DEV_TEST_SECRET` was **removed** (probe deleted). `NEXT_PUBLIC_DEMO=true` now also gates the demo reset (API + CLI + admin button visibility) in addition to the banner.
+
+## Verification
+
+- `npm.cmd run lint` (zero warnings), `npm.cmd run typecheck`, `npm.cmd test` (**27 files, 160 tests** — including new demo-reset guard tests; the deleted probe test took the suite from 159 to 160 net), `npx prisma validate`, and production `next build` all pass; `npm run check:messages` reports fa/en key parity.
+- On a disposable PostgreSQL database (migrations applied, seed run, dropped afterwards): 31 scripted API/security checks pass — health `{ok:true}`; sitemap contains both locales' demo-guide and tournament slugs; demo guide shows accounts/password/scenarios in fa and en; friendly 404 with no stack trace; probe route returns 404; session cookie is `HttpOnly` + `SameSite=Lax` (and `Secure` off-loopback by design — verify on the HTTPS deployment); reset is 401 anonymous / 403 player / 403 organizer / 400 wrong confirmation, and a correctly confirmed admin reset restores seeded users, clears sessions (admin can log in again) and wipes a national ID set before the reset; the national ID set through the owner profile API never appears in the API response or in home/tournaments/detail/demo-guide/admin-users page source; uploads reject a fake PDF signature, `.exe`, binary `.txt` and >4MB files while accepting valid text; login rate limiting blocks the 6th attempt with 429 (run last, since the per-IP bucket then blocks further logins from that IP for 15 minutes).
+- `npm run db:reset-demo` end-to-end: reseeds (17 users, 13 tournaments) and exits 1 with a clear message when `NEXT_PUBLIC_DEMO` is not `true`.
+- **Manual QA pass (headless Chrome via CDP) at 360, 390, 768, 1024 and 1440px, fa+en, light and dark:** home, tournaments, tournament detail, demo guide, login and blog — zero horizontal overflow at every width, correct `lang`/`dir`, zero unlabeled inputs, dark theme applies and persists, Persian digits present on fa pages, no console/page errors. Touch targets: all interactive elements ≥44px after the fixes above (the sr-only skip link expands on focus; filter checkboxes/radios sit inside 44px labels). Dialogs: the reset dialog opens with focus inside, the confirm button stays disabled until `RESET` is typed, and Escape closes it. `:focus-visible` rules are present in the built CSS (gold/green focus ring from `globals.css`). Loading (skeletons/`loading.tsx`), empty (localized empty states) and error (`[locale]/error.tsx`, friendly 404) states were exercised. Fixed during this pass: banner link, card title links, organizer contact links, sort-select accessible name, results heading order, header label-in-name, image `sizes`.
+- **Performance:** list/detail queries use Prisma `select` with `_count`/groupBy (no per-row queries in the Step 3 tournament service; panel lists paginate at 20). Cards render no poster images; document images use `next/image` with explicit `width`/`height`/`sizes` (unoptimized because files are served by the app's own file route); Vazirmatn is self-hosted via `next/font/local` with preload links in the document head. Lighthouse (mobile preset, simulated throttling, local production server, single runs — treat as indicative): **Home performance 83** (LCP 2.2s, FCP 1.9s, CLS 0, TBT 540ms), **Tournaments performance 77** (LCP 2.6s, FCP 2.0s, CLS 0, TBT 730ms); **Tournaments accessibility 95 → 100** after the heading/select/label fixes above. The only failing binary audit in perf runs was `bf-cache` (back/forward cache, expected for a dynamic Next app).
+- `BASE_URL=http://127.0.0.1:3106 bash scripts/smoke.sh` passes all 10 checks including one discovered tournament page; `node scripts/crawl-links.mjs` reports **44 URLs, 0 failures**.
+
+## Known issues and decisions
+
+- **Steps 4/6 absent (see preface):** the guide's scenarios 3–4 walk through reviewing fees/dormitories and seeded wallet/registration data instead of completing a new checkout, and say so plainly. If Step 4/6 land later, update scenarios 3, 4, the PWA note and the not-included list.
+- **Reset semantics:** all sessions are deleted (everyone, including the acting admin, is signed out); provinces/cities are kept and re-upserted by the seed; an audit entry written after reseeding records the reset under the reseeded `admin_demo`. Storage objects from before the reset that are no longer referenced are deleted best-effort.
+- **README deploy link:** points to `DEPLOY_VERCEL.md` (the actual deployment guide per brief §16), not the non-existent `DEPLOY.md` named in the prompt.
+- **Gateway resilience:** with the probe removed there is no live gateway call in this build, so there is no gateway-error path to show; `PAYMENT_PROVIDER`/`ZARINPAL_*` remain reserved env vars. If the database is unreachable, `/api/health` returns 503 `{"ok":false}` and pages use the existing error boundary without stack traces.
+- **Rate-limit caveat for demos:** the login limiter is per IP as well as per username, so five failed logins from one network block all logins from that IP for 15 minutes — reset the demo or wait if professors lock themselves out while exploring.
+- The local `chess_dev` database still has its diverged pre-Step 2 migration history; all Step 7 verification ran on a fresh disposable database, since dropped.
+
+## Installed versions
+
+Node **24.19.0**, npm **11.17.0**. No dependency added in this step (Lighthouse 12.8.2 was run via `npx` only, not saved). Existing exact pins remain: Next.js **16.5.3**, React **19.3.1**, next-intl **4.17.5**, Prisma/@prisma/client **6.19.3**, Zod **4.6.7**, react-hook-form **7.94.0**, Tailwind CSS **4.3.5**, TypeScript **5.9.3**, Vitest **5.1.2**, ESLint **9.39.5**, `@vercel/blob` **3.0.1**.
+
+## Manual acceptance checklist (for the human)
+
+1. Deploy this branch to Vercel (migrate + seed from your machine as in `DEPLOY_VERCEL.md`), then run `BASE_URL=https://<project>.vercel.app bash scripts/smoke.sh` and `node scripts/crawl-links.mjs https://<project>.vercel.app`.
+2. Open the live site on your phone on mobile data (no VPN) and from a second network; confirm everything loads and fonts/styles are same-origin.
+3. Walk the six demo-guide scenarios with a brand-new account; note anything confusing (scenarios 3–4 state their limits honestly — flag if you want the Step 4 checkout built after all).
+4. As `admin_demo`, use **Reset demo data**, type `RESET`, and confirm you are signed out and the seeded accounts/tournaments are back; also confirm `npm run db:reset-demo` refuses to run with `NEXT_PUBLIC_DEMO` unset.
+5. Ask someone who has never seen the site to try it for five minutes without help and note where they get stuck; record a short backup video of the full scenario walkthrough.
+6. On the live HTTPS deployment, confirm the `session` cookie has `Secure` in addition to `HttpOnly`/`SameSite=Lax`, and re-run Lighthouse mobile on Home and Tournaments for production-network numbers.
+
+---
+
 # Step 5 — Organizer panel and admin panel
 
 **2026-12-26 · Implemented locally.** The panel shell, organizer tournament management, panel registrations with CSV export, organizer profile editing, and the admin users/tournaments/registrations/money areas are implemented in Persian and English. Verification used a disposable local PostgreSQL database (since dropped) and a production build; no Vercel deployment, managed database or real Iranian device/network check was available in this workspace.

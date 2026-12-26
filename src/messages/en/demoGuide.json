@@ -1,0 +1,93 @@
+{
+  "title": "Demo guide",
+  "intro": "Chess Arena is a demo platform for finding chess tournaments, registering and paying entry fees. This guide is for first-time visitors who want to try every part of the site without help.",
+  "accountsTitle": "Demo accounts",
+  "accountsIntro": "Sign in with these accounts to see what each role can do. All accounts share one password:",
+  "passwordLabel": "Password for all accounts",
+  "accountColumn": "Username",
+  "roleColumn": "Role",
+  "whatYouCanDoColumn": "What they can do",
+  "accountNotes": {
+    "ADMIN": "Manage users, commission, tournaments and the money report",
+    "ORGANIZER": "Create and manage their own tournaments and see registrations",
+    "PLAYER": "Browse tournaments, complete a profile and use the demo wallet"
+  },
+  "scenariosTitle": "Six suggested scenarios",
+  "scenarios": {
+    "browse": {
+      "title": "1. Browse and filter tournaments",
+      "steps": [
+        "Open the tournament list from the menu.",
+        "Filter by mode (online/in person), time control (classical/rapid/blitz), province and city, date range and age group.",
+        "Open a tournament to see its sections, entry fees, dormitories and files such as the regulations and schedule.",
+        "Follow the organizer card to their public page and see their upcoming and past tournaments."
+      ]
+    },
+    "signup": {
+      "title": "2. Sign up and fill your profile",
+      "steps": [
+        "Use Sign up and enter a mobile number or email; this demo sends no verification code.",
+        "Choose a username and password, then open your profile.",
+        "Fill in any sections you like — identity, chess details (FIDE ID and ratings), location and preferences. Every field is optional.",
+        "Your national ID is shown only to you and stored encrypted."
+      ]
+    },
+    "register": {
+      "title": "3. Register for a tournament with a dormitory",
+      "steps": [
+        "Open a tournament that has dormitories, such as the Tehran Classical Championship (sample).",
+        "Compare sections and dormitories and the entry fee for each group; host-city players pay less.",
+        "Press Register; if you are signed out, you return to this page after login.",
+        "Honest note: new online checkout is not built in this version and the Register button shows an informational notice; pre-seeded registrations are visible to the organizer and admin in the panel."
+      ]
+    },
+    "wallet": {
+      "title": "4. Wallet and paying from the wallet",
+      "steps": [
+        "The player_demo account has a demo wallet with a 500,000 Toman balance.",
+        "The admin sees every user's wallet balance under Users in the admin panel.",
+        "From the money report the admin can manually add or remove wallet money and record a reason.",
+        "Honest note: player-facing wallet top-up and wallet payment have no UI in this version; balances are visible in the sample data and admin panel."
+      ]
+    },
+    "organizer": {
+      "title": "5. An organizer creates and publishes a tournament",
+      "steps": [
+        "Sign in as organizer_demo and open Panel from the account menu.",
+        "Create a tournament with two sections via New tournament; add a default entry fee to each section and one dormitory.",
+        "Upload regulations, schedule and poster files, then press Publish.",
+        "See the tournament in the public list and review registrations and the Excel export from Registrations."
+      ]
+    },
+    "admin": {
+      "title": "6. The admin changes commission and views the money report",
+      "steps": [
+        "Sign in as admin_demo and open the admin panel.",
+        "Under Users, change an organizer's default commission percent or change a user's role.",
+        "Under Tournaments, set a commission override for one tournament or unpublish it.",
+        "Under Money report, see gross entry fees, platform commission and organizer payouts, export the CSV, and cancel a registration with a refund to the wallet."
+      ]
+    }
+  },
+  "settingsTitle": "Language, calendar and light/dark",
+  "settings": {
+    "language": "The language button in the header switches between Persian and English and keeps you on the same page.",
+    "calendar": "The calendar button switches between Jalali and Gregorian and your choice is kept across pages.",
+    "theme": "The sun/moon button switches light and dark mode; your choice is saved for the next visit."
+  },
+  "pwaTitle": "Installing on your phone",
+  "pwaText": "Installable PWA support is not built in this version; the site works fully in the mobile browser without installation.",
+  "paymentsTitle": "Payments are simulated",
+  "paymentsText": "No real money moves. This version is not connected to a real payment gateway and wallet amounts only demonstrate the money flow. When a gateway is connected, only the sandbox environment is used.",
+  "notIncludedTitle": "What is intentionally not in this demo?",
+  "notIncluded": [
+    "SMS and email codes; sign-in uses only username and password.",
+    "Real payments and gateway wallet top-ups; payments in this version are simulated.",
+    "Automatic chess-results reading; top finishers are entered manually by organizers.",
+    "Personalized recommendations and internal ratings.",
+    "Subscriptions and paid features.",
+    "Blog and featured sections are placeholders for now; final content arrives in a later step."
+  ],
+  "resetTitle": "Resetting the demo data",
+  "resetText": "If the data gets messy, the site admin can press Reset demo data in the admin panel and type RESET to restore everything. From the command line: npm run db:reset-demo"
+}

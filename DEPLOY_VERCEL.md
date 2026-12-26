@@ -1,6 +1,6 @@
 # Vercel deployment guide
 
-This guide deploys the Step 0 app to Vercel with an external PostgreSQL database. The Vercel build runs `npm run build`; it does not run migrations or seed data.
+This guide deploys the app to Vercel with an external PostgreSQL database. The Vercel build runs `npm run build`; it does not run migrations or seed data.
 
 1. **Push the committed project to GitHub.** Create an empty GitHub repository under your personal account (no README, license or `.gitignore`). From the project root, replace `OWNER/REPO` below. Skip `git remote add` if `origin` already points to that repository.
 
@@ -35,16 +35,15 @@ This guide deploys the Step 0 app to Vercel with an external PostgreSQL database
    ZARINPAL_MERCHANT_ID=<sandbox UUID>
    STORAGE_PROVIDER=vercel-blob
    BLOB_READ_WRITE_TOKEN=<token created in step 5>
-   DEV_TEST_SECRET=<long random test secret>
    ```
 
-   Generate the three random secrets locally with Node 24 in a private terminal. Save them securely; never paste them into chat or commit them.
+   Generate the two random secrets locally with Node 24 in a private terminal. Save them securely; never paste them into chat or commit them.
 
    ```bash
-   node -e "for (const k of ['NATIONAL_ID_KEY','SESSION_SECRET','DEV_TEST_SECRET']) console.log(k+'='+require('node:crypto').randomBytes(32).toString('hex'))"
+   node -e "for (const k of ['NATIONAL_ID_KEY','SESSION_SECRET']) console.log(k+'='+require('node:crypto').randomBytes(32).toString('hex'))"
    ```
 
-   `ZARINPAL_MERCHANT_ID` is reserved for the later provider. You can leave it unset for Step 1. The probe generates a new UUID per request. Keep the sandbox base URL and use no production payment credentials.
+   `ZARINPAL_MERCHANT_ID` is reserved for the payment provider. Keep the sandbox base URL and use no production payment credentials.
 
 5. **Connect Vercel Blob.** If the import requires **Deploy** to create the project, click it now. In **Storage → Create Database/Store → Blob**, create a store and connect it to the project for Production. Verify that the connection adds `BLOB_READ_WRITE_TOKEN` under that exact name. If needed, copy the store's read/write token into that variable manually. Blob uploads come in Step 3.
 
@@ -73,7 +72,7 @@ This guide deploys the Step 0 app to Vercel with an external PostgreSQL database
    unset DATABASE_URL DIRECT_URL
    ```
 
-   `db:migrate` runs `prisma migrate deploy` using `DIRECT_URL`. The seed command uses the direct URL locally too. The current seed adds no rows. Keep the deployed application's `DATABASE_URL` pooled.
+   `db:migrate` runs `prisma migrate deploy` using `DIRECT_URL`. The seed command uses the direct URL locally too and loads the full demo data (accounts, tournaments, files). Keep the deployed application's `DATABASE_URL` pooled.
 
 8. **Open the production site and run the smoke check.** In a signed-out browser, confirm valid HTTPS, Persian RTL at `/fa` and English LTR at `/en`. In Bash, substitute your domain:
 
@@ -84,14 +83,6 @@ This guide deploys the Step 0 app to Vercel with an external PostgreSQL database
 
    Expect HTTP 200 on `/api/health`, `/fa` and `/en`, with `{"ok":true}` on health. A 503 means the function could not query PostgreSQL. Verify the pooled URL, SSL settings and deployment environment before continuing.
 
-9. **Test ZarinPal from Vercel.** In the same Bash terminal, call the deployed route. It makes the sandbox POST from the Vercel function.
-
-   ```bash
-   read -rsp 'DEV_TEST_SECRET: ' DEV_TEST_SECRET; echo
-   curl -sS --get --data-urlencode "secret=$DEV_TEST_SECRET" "$BASE_URL/api/dev/zarinpal-test"
-   unset DEV_TEST_SECRET
-   ```
-
-   Expected: `{"httpStatus":200,"code":100,"authorityStartsWithS":true}`. **If `authorityStartsWithS` is false, stop and tell the project owner.** Share only the three response fields. No payment or callback is completed. Query strings can appear in access logs; keep the URL private. Remove `DEV_TEST_SECRET` and redeploy after testing to disable access. Step 7 removes the route.
+9. **Payments.** There is no live gateway call in this demo build: the temporary Step 1 probe route was removed in Step 7, and no real money moves. The sandbox provider settings above are reserved for when the payment flow is connected.
 
 10. **Check access from Iran.** With Wi-Fi and VPN off, open `/fa`, `/en` and `/api/health` over Iranian mobile data. Repeat on at least one other Iranian network, such as a different carrier or a home ISP. Record the carrier/ISP, time, HTTPS result, whether styles and fonts load, and any errors for each network.

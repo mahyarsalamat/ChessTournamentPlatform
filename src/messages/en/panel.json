@@ -247,7 +247,11 @@
     "auditActor": "Actor",
     "auditEntity": "Entity",
     "auditDate": "Date",
-    "overviewText": "Manage the site's users, tournaments, registrations and money report."
+    "overviewText": "Manage the site's users, tournaments, registrations and money report.",
+    "resetDemo": "Reset demo data",
+    "resetWarning": "All user-generated data will be cleared and the seeded demo data restored. You will be signed out.",
+    "resetTypeLabel": "Type RESET to confirm",
+    "resetDone": "Demo data was reset."
   },
   "money": {
     "csvHeaders": ["Date", "Organizer", "Tournament", "User", "Gross entry fee (Toman)", "Commission percent", "Commission (Toman)", "Organizer share (Toman)"]
@@ -280,6 +284,7 @@
     "tournamentCanceled": "A canceled tournament cannot be edited.",
     "userNotFound": "User not found.",
     "organizerNotFound": "Organizer profile not found.",
+    "demoDisabled": "Demo reset is only available in demo mode.",
     "amountZero": "Amount cannot be zero.",
     "amountTooLarge": "Amount is too large.",
     "EMPTY": "The file is empty.",

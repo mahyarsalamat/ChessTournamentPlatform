@@ -65,7 +65,7 @@ export function TournamentCard({ tournament, locale, calendar }: TournamentCardP
 
       <div className="min-w-0 space-y-2">
         <h3 className="text-lg font-bold leading-7">
-          <Link href={href} className="rounded-md hover:text-primary">
+          <Link href={href} className="inline-block rounded-md py-2 hover:text-primary">
             {title}
           </Link>
         </h3>

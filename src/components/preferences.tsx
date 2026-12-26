@@ -27,7 +27,7 @@ export function Preferences({ calendar }: { calendar: Calendar }) {
       <a
         href={`/${nextLocale}${pathname === "/" ? "" : pathname}${query ? `?${query}` : ""}`}
         hrefLang={nextLocale}
-        aria-label={t("switchLanguage")}
+        aria-label={`${t("shortLanguage")} ${t("language")}: ${t("switchLanguage")}`}
         title={t("switchLanguage")}
         className="control"
       >
@@ -35,7 +35,7 @@ export function Preferences({ calendar }: { calendar: Calendar }) {
         <span lang={nextLocale} className="hidden sm:inline">{t("language")}</span>
         <span lang={nextLocale} className="font-bold sm:hidden">{t("shortLanguage")}</span>
       </a>
-      <button type="button" className="control" onClick={changeCalendar} aria-label={label} title={label}>
+      <button type="button" className="control" onClick={changeCalendar} aria-label={`${t(calendar)}: ${label}`} title={label}>
         <CalendarDays size={18} aria-hidden />
         <span className="hidden min-[360px]:inline">{t(calendar)}</span>
       </button>
