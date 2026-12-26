@@ -130,7 +130,7 @@ html .chess-datepicker.rmdp-wrapper {
   box-shadow: 0 12px 36px #10251a24;
   color: var(--text);
   padding: 6px;
-  z-index: 40;
+  z-index: 60;
 }
 html .chess-datepicker .rmdp-header-values {
   color: var(--text);

@@ -19,17 +19,65 @@ enum Gender {
   FEMALE
 }
 
+enum TournamentMode {
+  ONLINE
+  IN_PERSON
+}
+
+enum TimeControl {
+  CLASSICAL
+  RAPID
+  BLITZ
+}
+
+enum TournamentStatus {
+  DRAFT
+  PUBLISHED
+  CANCELED
+}
+
+enum StoredFileKind {
+  TOURNAMENT_FILE
+  ORGANIZER_LOGO
+}
+
+enum TournamentFileRole {
+  REGULATIONS
+  SCHEDULE
+  PRIZES
+  POSTER
+  OTHER
+}
+
+enum RegistrationStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  CANCELED
+  EXPIRED
+}
+
+enum WalletTransactionType {
+  TOPUP
+  PAYMENT
+  REFUND
+  ADJUSTMENT
+}
+
 model User {
-  id           String    @id @default(cuid())
-  username     String    @unique
-  passwordHash String
-  phone        String?
-  email        String?
-  role         Role      @default(PLAYER)
-  profile      Profile?
-  sessions     Session[]
-  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+  id            String         @id @default(cuid())
+  username      String         @unique
+  passwordHash  String
+  phone         String?
+  email         String?
+  role          Role           @default(PLAYER)
+  profile       Profile?
+  sessions      Session[]
+  organizer     Organizer?
+  registrations Registration[]
+  wallet        Wallet?
+  auditLogs     AuditLog[]
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(3)
 
   @@index([role])
   @@index([createdAt])
@@ -91,21 +139,300 @@ model Province {
 }
 
 model City {
-  id         String    @id @default(cuid())
-  provinceId String
-  province   Province  @relation(fields: [provinceId], references: [id])
-  nameFa     String
-  nameEn     String
-  lat        Float
-  lng        Float
-  profiles   Profile[]
-  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt  DateTime  @updatedAt @db.Timestamptz(3)
+  id          String       @id @default(cuid())
+  provinceId  String
+  province    Province     @relation(fields: [provinceId], references: [id])
+  nameFa      String
+  nameEn      String
+  lat         Float
+  lng         Float
+  profiles    Profile[]
+  tournaments Tournament[]
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(3)
 
   @@unique([provinceId, nameFa])
   @@index([provinceId, nameEn])
   @@index([nameFa])
   @@index([nameEn])
+}
+
+model Organizer {
+  id                       String       @id @default(cuid())
+  userId                   String       @unique
+  user                     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug                     String       @unique
+  nameFa                   String
+  nameEn                   String?
+  bio                      String?
+  contactPhone             String?
+  contactTelegram          String?
+  logoFileId               String?      @unique
+  logoFile                 StoredFile?  @relation("OrganizerLogo", fields: [logoFileId], references: [id], onDelete: SetNull)
+  defaultCommissionPercent Int          @default(10)
+  tournaments              Tournament[]
+  createdAt                DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt                DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@index([createdAt])
+}
+
+model Tournament {
+  id                        String              @id @default(cuid())
+  organizerId               String
+  organizer                 Organizer           @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  slug                      String              @unique
+  titleFa                   String
+  titleEn                   String?
+  descriptionFa             String?
+  descriptionEn             String?
+  mode                      TournamentMode
+  timeControl               TimeControl
+  cityId                    String?
+  city                      City?               @relation(fields: [cityId], references: [id], onDelete: SetNull)
+  venueText                 String?
+  startsAt                  DateTime            @db.Timestamptz(3)
+  endsAt                    DateTime            @db.Timestamptz(3)
+  registrationOpensAt       DateTime            @db.Timestamptz(3)
+  registrationClosesAt      DateTime            @db.Timestamptz(3)
+  status                    TournamentStatus    @default(DRAFT)
+  chessResultsUrl           String?
+  commissionPercentOverride Int?
+  requiredFields            String[]            @default([])
+  womenOnly                 Boolean             @default(false)
+  seniorsMinAge             Int?
+  maxAge                    Int?
+  ratingMin                 Int?
+  ratingMax                 Int?
+  sections                  TournamentSection[]
+  dormTypes                 DormType[]
+  files                     TournamentFile[]
+  results                   TournamentResult[]
+  registrations             Registration[]
+  createdAt                 DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt                 DateTime            @updatedAt @db.Timestamptz(3)
+
+  @@index([startsAt])
+  @@index([mode])
+  @@index([timeControl])
+  @@index([cityId])
+  @@index([status])
+  @@index([organizerId])
+  @@index([status, startsAt])
+  @@index([status, endsAt])
+  @@index([status, mode])
+  @@index([status, timeControl])
+  @@index([cityId, status])
+  @@index([createdAt])
+}
+
+model TournamentSection {
+  id            String         @id @default(cuid())
+  tournamentId  String
+  tournament    Tournament     @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  nameFa        String
+  nameEn        String?
+  capacity      Int
+  womenOnly     Boolean        @default(false)
+  seniorsMinAge Int?
+  maxAge        Int?
+  ratingMin     Int?
+  ratingMax     Int?
+  feeRules      FeeRule[]
+  registrations Registration[]
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(3)
+
+  @@unique([tournamentId, nameFa])
+  @@index([tournamentId])
+}
+
+model FeeRule {
+  id            String            @id @default(cuid())
+  sectionId     String
+  section       TournamentSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  labelFa       String
+  labelEn       String?
+  amountToman   Int
+  priority      Int
+  hostCityOnly  Boolean           @default(false)
+  gender        Gender?
+  maxAge        Int?
+  minAge        Int?
+  isDefault     Boolean           @default(false)
+  registrations Registration[]
+  createdAt     DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime          @updatedAt @db.Timestamptz(3)
+
+  @@unique([sectionId, priority])
+  @@index([sectionId])
+  @@index([sectionId, isDefault])
+}
+
+model DormType {
+  id            String         @id @default(cuid())
+  tournamentId  String
+  tournament    Tournament     @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  nameFa        String
+  nameEn        String?
+  priceToman    Int
+  capacity      Int
+  descriptionFa String?
+  registrations Registration[]
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(3)
+
+  @@unique([tournamentId, nameFa])
+  @@index([tournamentId])
+}
+
+model StoredFile {
+  id              String           @id @default(cuid())
+  kind            StoredFileKind
+  originalName    String
+  mime            String
+  size            Int
+  path            String           @unique
+  organizerLogo   Organizer?       @relation("OrganizerLogo")
+  tournamentFiles TournamentFile[]
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
+
+  @@index([kind])
+  @@index([createdAt])
+}
+
+model TournamentFile {
+  id           String              @id @default(cuid())
+  tournamentId String
+  tournament   Tournament          @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  fileId       String
+  file         StoredFile          @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  role         TournamentFileRole
+  createdAt    DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime            @updatedAt @db.Timestamptz(3)
+
+  @@unique([tournamentId, fileId])
+  @@index([tournamentId, role])
+  @@index([fileId])
+}
+
+model TournamentResult {
+  id           String     @id @default(cuid())
+  tournamentId String
+  tournament   Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  rank         Int
+  playerName   String
+  score        Float
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @db.Timestamptz(3)
+
+  @@unique([tournamentId, rank])
+  @@index([tournamentId, rank])
+}
+
+// Capacity is computed from this table (see the tournaments module). The
+// registration flow arrives in Step 4A; Step 3 only seeds confirmed rows so
+// the demo shows real seats-left values and a full section.
+model Registration {
+  id                String             @id @default(cuid())
+  userId            String
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tournamentId      String
+  tournament        Tournament         @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  sectionId         String
+  section           TournamentSection  @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  dormTypeId        String?
+  dormType          DormType?          @relation(fields: [dormTypeId], references: [id], onDelete: SetNull)
+  status            RegistrationStatus
+  reservedUntil      DateTime?          @db.Timestamptz(3)
+  formSnapshot      Json
+  feeRuleId         String
+  feeRule           FeeRule            @relation(fields: [feeRuleId], references: [id], onDelete: Restrict)
+  entryFeeToman     Int
+  dormFeeToman      Int                @default(0)
+  totalToman        Int
+  nationalIdConsent Boolean            @default(false)
+  paymentMethod     String?
+  ledgerEntry       LedgerEntry?
+  walletTransactions WalletTransaction[]
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([tournamentId])
+  @@index([userId, tournamentId, status])
+  @@index([sectionId, status, reservedUntil])
+  @@index([dormTypeId, status, reservedUntil])
+  @@index([feeRuleId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// Wallet and money ledger. All amounts are integer Toman (brief section 7).
+model Wallet {
+  id             String              @id @default(cuid())
+  userId         String              @unique
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  balanceToman   Int                 @default(0)
+  transactions   WalletTransaction[]
+  createdAt      DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime            @updatedAt @db.Timestamptz(3)
+
+  @@index([createdAt])
+}
+
+model WalletTransaction {
+  id              String                @id @default(cuid())
+  walletId        String
+  wallet          Wallet                @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  type            WalletTransactionType
+  amountToman     Int
+  balanceAfter    Int
+  registrationId  String?
+  registration    Registration?         @relation(fields: [registrationId], references: [id], onDelete: SetNull)
+  paymentId       String?
+  note            String?
+  createdAt       DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime              @updatedAt @db.Timestamptz(3)
+
+  @@index([walletId, createdAt])
+  @@index([registrationId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+// One row per confirmed registration: the entry-fee split between the
+// platform commission and the organizer share (dormitory money is excluded).
+model LedgerEntry {
+  id                  String       @id @default(cuid())
+  registrationId      String       @unique
+  registration        Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  grossToman          Int
+  commissionPercent   Int
+  commissionToman     Int
+  organizerShareToman Int
+  createdAt           DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String
+  meta      Json     @default("{}")
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([actorId])
+  @@index([action])
+  @@index([entity, entityId])
+  @@index([createdAt])
 }
 
 // Database-backed sliding-window counters. Serverless instances share no memory.

@@ -1,0 +1,17 @@
+{
+  "metaFallbackDescription": "Organizer profile with upcoming and past tournaments on Chess Arena.",
+  "label": "Organizer",
+  "upcomingCount": "{count} upcoming tournament(s)",
+  "pastCount": "{count} past tournament(s)",
+  "upcomingTitle": "Upcoming tournaments",
+  "pastTitle": "Past tournaments",
+  "emptyUpcoming": "This organizer has no upcoming tournaments yet.",
+  "emptyPast": "This organizer has not listed any past tournaments yet.",
+  "contactTitle": "Contact",
+  "phone": "Phone",
+  "telegram": "Telegram",
+  "noContact": "No contact details have been listed for this organizer.",
+  "noBio": "No description has been listed for this organizer.",
+  "backToTournaments": "Browse all tournaments",
+  "loading": "Loading organizer profile…"
+}

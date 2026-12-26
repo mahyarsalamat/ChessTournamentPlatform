@@ -1,0 +1,15 @@
+برنامهٔ زمانی مسابقهٔ نمونه (نمونه)
+Sample Tournament Schedule (sample)
+
+روز اول
+- ۰۸:۳۰ تا ۰۹:۳۰: ثبت حضور و تأیید مدارک
+- ۱۰:۰۰: مراسم آغاز و قرعه‌کشی
+- ۱۰:۳۰ تا ۱۴:۳۰: دور اول
+- ۱۶:۰۰ تا ۲۰:۰۰: دور دوم
+
+روز پایانی
+- ۰۹:۰۰ تا ۱۳:۰۰: دور پایانی
+- ۱۴:۳۰: اعلام نتایج موقت
+- ۱۷:۰۰: مراسم اهدای جوایز
+
+All times are sample times in Tehran. This schedule is fictional content for the demo (sample).

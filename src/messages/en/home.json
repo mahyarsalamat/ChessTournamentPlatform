@@ -1,4 +1,29 @@
 {
   "title": "Home",
-  "today": "Today in Tehran"
+  "today": "Today in Tehran",
+  "metaTitle": "Chess Arena — Chess tournaments",
+  "metaDescription": "Chess Arena is a demo chess tournament platform: browse upcoming events, compare sections and entry fees, and register.",
+  "hero": {
+    "eyebrow": "Chess Arena · Demo version",
+    "title": "Find your next tournament",
+    "subtitle": "Browse in-person and online chess events with full details on sections, entry fees and dormitories, then register.",
+    "search": "Find tournaments",
+    "browse": "Browse all tournaments"
+  },
+  "upcoming": {
+    "title": "Upcoming tournaments",
+    "subtitle": "The nearest events you can take part in.",
+    "viewAll": "All tournaments",
+    "empty": "No upcoming tournaments are listed yet."
+  },
+  "how": {
+    "title": "How do I register?",
+    "subtitle": "Find the right event and register in three simple steps.",
+    "step1Title": "Find a tournament",
+    "step1Text": "Use search and filters for time control, province, date and age group to pick the right event.",
+    "step2Title": "Register and pay",
+    "step2Text": "Choose a section and, if needed, a dormitory, then pay the entry fee in test mode.",
+    "step3Title": "Sit at the board",
+    "step3Text": "Read the regulations and schedule, and show up on tournament day."
+  }
 }

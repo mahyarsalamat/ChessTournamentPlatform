@@ -13,3 +13,6 @@ next-env.d.ts
 .env
 .env.local
 .env.production
+
+# Local disk uploads (STORAGE_PROVIDER=local)
+/uploads/

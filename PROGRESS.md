@@ -1,3 +1,85 @@
+# Step 5 — Organizer panel and admin panel
+
+**2026-12-26 · Implemented locally.** The panel shell, organizer tournament management, panel registrations with CSV export, organizer profile editing, and the admin users/tournaments/registrations/money areas are implemented in Persian and English. Verification used a disposable local PostgreSQL database (since dropped) and a production build; no Vercel deployment, managed database or real Iranian device/network check was available in this workspace.
+
+**Precondition found in the working tree:** Step 3 (tournaments/files) was present but uncommitted, and Step 4 money models (`Wallet`, `WalletTransaction`, `LedgerEntry`, `AuditLog`) plus `refundRegistrationToWallet` did not exist yet, although Step 5 references them. The smallest prerequisite was therefore added in this step: the four money/audit models with migration `20261226200000_panel_wallet_ledger_audit`, `src/modules/wallet/service.ts` (`refundRegistrationToWallet`, `adjustWallet`, audit writes) and `calc.ts` (integer commission split), seed backfill of wallets/ledger entries, and a seed fix removing conditions from default fee rules (brief §11: a default rule has no conditions; section eligibility still applies). Step 3's uncommitted changes and this step are committed together below.
+
+## Implemented
+
+- **Panel shell** (`src/app/[locale]/(site)/panel/layout.tsx`, `components/panel/panel-nav.tsx`): sidebar on desktop, scrollable top tab bar on phones, menu items by role (organizer items for ORGANIZER/ADMIN, admin items only for ADMIN). `/panel` redirects by role; players get the localized access-denied card. Every panel page re-checks the role on the server and every service function takes the acting user explicitly (`src/modules/panel/errors.ts`: `assertPanelAccess`, `assertAdmin`, `assertCanManageTournament`) — anonymous = unauthorized, player = forbidden, other organizer = forbidden, admin = allowed everywhere.
+- **AuditLog** (`src/modules/wallet/service.ts` `writeAuditInTx`, called inside the same transaction as the change): role change (`USER_ROLE_CHANGED`), organizer default commission and tournament override (`COMMISSION_CHANGED`), admin unpublish (`TOURNAMENT_UNPUBLISHED`), tournament delete (`TOURNAMENT_DELETED`), refund (`REGISTRATION_REFUNDED`), wallet adjustment (`WALLET_ADJUSTMENT`/`WALLET_ADJUSTED`). Recent entries are listed on the money page.
+- **Organizer tournaments** (`/panel/organizer`, `src/modules/panel/tournaments.ts`): paginated list with status, start date, confirmed registrations and seats left, plus a “New tournament” button. Create/edit form (`components/panel/tournament-form.tsx`, react-hook-form + shared zod in `src/modules/panel/schemas.ts`) grouped into collapsible sections: Basics (fa/en title and description, mode, time control, province/city, venue, start/end and registration open/close as calendar-aware date pickers plus time inputs converted from `Asia/Tehran` wall clock to UTC by `src/lib/tehran-time.ts`, required-fields checklist, chess-results URL restricted to `chess-results.com` or a subdomain over HTTPS); Sections (add/remove/edit with fa/en name, capacity, women-only, seniors min age, max age, rating range); Fee rules per section (fa/en label, Toman amount, host-city/gender/min-age/max-age conditions, up/down priority buttons, radio to choose the single default rule); Dormitories; Files (upload regulations/schedule/prizes/poster/other through the Step 3 `validateUpload`, preview via `/api/files/[id]`, delete, non-blocking warning when no regulations file exists); optional Top finishers. Actions: save as draft, publish (validates ≥1 section, exactly one condition-free default fee rule per section, `opens < closes ≤ starts < ends`), unpublish, cancel. Editing floors: section/dorm capacity cannot go below confirmed + currently reserved (unexpired pending) seats, sections with active registrations and fee rules used by registrations cannot be removed.
+- **Organizer registrations** (`/panel/organizer/tournaments/[id]/registrations`): paginated table (name, section, fee, dormitory, status, date) with section/status filters and search, totals (confirmed count, seats left, gross entry fees, organizer share after commission — from `LedgerEntry` when present, otherwise computed with the effective commission), a detail dialog showing the registration snapshot, and CSV export (`src/modules/panel/csv.ts`, UTF-8 BOM, CRLF, quoted cells). The national ID column is populated only when the tournament requires `nationalId` **and** the registration has consent (`visibleNationalId`); otherwise it stays empty.
+- **Organizer profile** (`/panel/organizer/profile`): fa/en name, bio, contact phone, Telegram, logo upload (Step 3 validation + storage), feeding the public organizer page.
+- **Admin users** (`/panel/admin/users`): search, role change between PLAYER/ORGANIZER/ADMIN (granting ORGANIZER creates an `Organizer` profile with a unique slug from the username), and per-organizer default commission percent. An admin cannot demote themselves.
+- **Admin tournaments** (`/panel/admin/tournaments`): list all with search, per-tournament commission override (empty = organizer default), unpublish, and delete only when there are no confirmed registrations.
+- **Admin registrations** (`/panel/admin/registrations`): list all with organizer/status/search filters, cancel-and-refund via `refundRegistrationToWallet` behind a confirmation dialog (full total credited to the wallet as a `REFUND` transaction, ledger entry removed, audit entry written, all in one transaction; a second refund is rejected).
+- **Admin money report** (`/panel/admin/money`): gross/commission/payout totals from `LedgerEntry`, paginated ledger table filtered by Tehran date range and organizer, CSV export (BOM), a manual wallet adjustment form (user, signed Toman amount, reason → `WalletTransaction` type `ADJUSTMENT` + audit entry; balance cannot go negative), and the recent audit log.
+- **API routes** (`src/app/api/panel/**`): thin handlers with session + cross-origin checks, zod validation, and typed errors mapped to localized codes (`unauthorized/forbidden/notFound/validation/capacityBelowReserved/…`, 401/403/404/400/409).
+- **Seed** (`prisma/seed.ts`): `player_demo` wallet 500,000 Toman; a `LedgerEntry` per seeded confirmed registration (10% organizer default, entry fee only); default fee rules no longer carry conditions.
+- **Tests** (`src/modules/panel/panel.test.ts`, `src/lib/tehran-time.test.ts`): authorization matrix (anonymous/player/own organizer/other organizer/admin) for panel/admin/tournament access, publish validation (sections, default fee rule, condition-free default, date order), chess-results host allow-list, CSV escaping/BOM, national-ID visibility gating, commission/wallet calculations, slugify, Tehran↔UTC conversion round-trips.
+
+## Intentionally not done
+
+- Featured manager and blog manager (Step 6), player registration/payment flows (Step 4 UI) — the admin refund and money report work against Step 3 seeded registrations and ledger rows.
+- The `/wallet` and `/registrations` player pages remain Step 2 placeholders; wallet balances created by refunds/adjustments are visible in the admin users table and via the adjustment result.
+- No new dependencies were added (react-hook-form is driven with manual zod parsing instead of adding `@hookform/resolvers`).
+
+## Setup and commands
+
+```powershell
+npm.cmd ci
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+# Fill in DATABASE_URL, DIRECT_URL, NATIONAL_ID_KEY and SESSION_SECRET in .env.
+npx.cmd prisma validate
+npm.cmd run db:migrate
+npm.cmd run db:seed
+npm.cmd run dev -- --hostname 127.0.0.1 --port 3100
+```
+
+Verification commands: `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build`, then with the production server running `BASE_URL=http://127.0.0.1:3105 bash scripts/smoke.sh` (Git Bash on Windows). Deploying: run `npm run db:migrate` and `npm run db:seed` from a developer machine against the managed database, rebuild on Vercel.
+
+Demo accounts (password `ChessDemo2026`): `admin_demo` (ADMIN), `organizer_demo` (ORGANIZER), `organizer_ala`, `organizer_pars`, `player_demo` (PLAYER, wallet 500,000 Toman).
+
+## Environment variables
+
+No new variables. Existing `DATABASE_URL`/`DIRECT_URL` are used by the new tables; uploads keep using `STORAGE_PROVIDER`/`BLOB_READ_WRITE_TOKEN` from Step 3.
+
+## Verification
+
+- `npm.cmd run lint` passed (zero warnings), `npm.cmd run typecheck` passed, `npm.cmd test` passed: **27 files, 159 tests** (including the new panel authorization/publish/CSV/national-ID/money/Tehran-time suites). `npx prisma validate` passed.
+- `prisma migrate deploy` applied all 4 migrations on a fresh disposable PostgreSQL database, and `npm run db:seed` completed (31 provinces, 137 cities, 17 users, 13 tournaments, 43 confirmed registrations with ledger entries). The local `chess_dev` database has a diverged pre-Step 2 migration history (`20261224174123_init` not present locally, failed foundation row) and was not used; the verify database stayed in sync because nothing from Step 5 ran against it after seeding except the APIs under test through the app server. The disposable database was dropped afterwards.
+- `npm.cmd run build` passed; all `/panel/**` and `/api/panel/**` routes appear as dynamic server routes.
+- Against the production server (51 scripted API checks): anonymous 401 on panel APIs and login redirect on panel pages; player forbidden from creating tournaments/admin areas; `organizer_demo` publishes a valid 2-section tournament, rejects publish without a default fee rule (400 `defaultFeeRuleRequired`), rejects a non-chess-results URL, uploads/deletes a regulations file, exports registrations CSV (BOM bytes + Persian headers) while another organizer gets 403 on both the API and the edit page URL; capacity below confirmed+reserved → 409; admin grants/revokes the organizer role (profile + slug created), sets default/tournament commission (0 honored, >100 rejected), unpublishes/re-publishes, records a wallet adjustment, refunds a confirmed registration exactly once (second refund 409, organizer 403), and sees matching money totals, `REFUND`/`WALLET_ADJUSTED` audit entries, and a BOM money CSV.
+- Headless Chrome checks (360 px and 1280 px, fa/en): organizer list, new-tournament form, organizer profile, admin users/tournaments/money pages render with no horizontal overflow and no console errors after fixing the admin denied-state (organizer visiting an admin page now shows the localized access-denied card instead of the generic error boundary). Screenshots were inspected for RTL/LTR, sidebar vs mobile tab bar, and form layout.
+- `BASE_URL=http://127.0.0.1:3105 bash scripts/smoke.sh` passed (/api/health, /fa, /en all 200).
+
+## Known issues and decisions
+
+- **Step 4 prerequisite**: because `Wallet`/`WalletTransaction`/`LedgerEntry`/`AuditLog` and `refundRegistrationToWallet` did not exist, the minimal Step 4B money slice was implemented here (see preface). A later Step 4 pass should reuse `src/modules/wallet/service.ts` rather than duplicating it.
+- **Commission rounding**: `floor(gross × percent / 100)` on integer Toman (`src/modules/wallet/calc.ts`); the organizer share is the remainder. The tournament override (including 0) wins over the organizer default.
+- **Refund semantics**: full `totalToman` (entry fee + dormitory) is credited, the ledger entry is deleted so money totals drop, and pending (unpaid) registrations are canceled without a wallet credit. Refunding is admin-only in this step.
+- **Publish rule vs seed**: seeded women/youth/seniors sections previously had conditions on their default fee rules; the seed now omits them (brief §11), relying on section eligibility instead. Re-publishing a seeded tournament validated end-to-end after this fix.
+- **Editing safety**: sections/fee rules/dormitories are updated in place by id inside one transaction; removing a section with active registrations or a fee rule used by a registration is rejected instead of cascading deletes.
+- **Money page date filter**: Gregorian ISO dates from native date inputs, interpreted as Tehran days in `parseMoneyFilters`.
+- **Anonymous panel visits** return the streaming shell with a client-side redirect to `/fa/login?next=…` (Next redirect inside a layout), verified in Chrome; no panel data is rendered.
+- Human checks still needed: Vercel deployment with `migrate`/`seed` against the managed database, Excel opening the CSVs on a real machine, screen-reader/keyboard pass over the new dialogs/forms, and Iranian-network behaviour.
+
+## Installed versions
+
+Node **24.19.0**, npm **11.17.0**. No dependency added in this step. Existing exact pins remain: Next.js **16.5.3**, React **19.3.1**, next-intl **4.17.5**, Prisma/@prisma/client **6.19.3**, Zod **4.6.7**, react-hook-form **7.94.0**, Tailwind CSS **4.3.5**, TypeScript **5.9.3**, Vitest **5.1.2**, ESLint **9.39.5**, `@vercel/blob` **3.0.1** (Step 3).
+
+## Manual acceptance checklist
+
+1. Start the app with a migrated and seeded database. Log in as `organizer_demo` / `ChessDemo2026`.
+2. `/fa/panel` lands on “مسابقات من”. Create a tournament with two sections, fee rules (host-city + default in each), one dormitory and three uploaded files, then Publish. Confirm it appears on the public tournament list with correct fees/filters, in fa and en, light and dark, 360 px and 1280 px.
+3. Log in as `organizer_ala` and open the edit/registrations URL of that tournament directly — access must be denied. Try publishing a copy with no default fee rule — clear localized field errors must appear.
+4. As `player_demo`, register and pay (Step 4 UI when available; seeded confirmed registrations already exercise the organizer view). As the organizer, open Registrations, check totals, open a detail, export CSV and open it in Excel (Persian readable, national ID present only when the tournament requires it and consent was given).
+5. As `admin_demo`: change an organizer's default commission, set a tournament override, view the money report (totals match the ledger rows and CSV), refund a registration with confirmation (wallet balance and audit log update, second refund impossible), record a manual wallet adjustment, and confirm the `AuditLog` rows on the money page.
+6. Repeat the panel pages in English and dark theme at 360 px/1280 px; tab through forms/dialogs with the keyboard.
+
+---
+
 # Step 2 — Accounts and profile
 
 **2026-12-26 · Implemented locally.** Registration, login, sessions, database-backed rate limiting and the optional profile are implemented in Persian and English. Verification used a disposable local PostgreSQL 16.16 instance and a production build; no Vercel deployment, managed database or real Iranian device/network check was available in this workspace.

@@ -24,6 +24,12 @@ type DatePickerFieldProps = {
   placeholder?: string;
   invalid?: boolean;
   describedBy?: string;
+  /** Earliest selectable ISO date; defaults to 1900-01-01. */
+  minIso?: string;
+  /** Latest selectable ISO date; defaults to `today`. */
+  maxIso?: string;
+  /** Render the popup calendar in a portal (used inside bottom sheets). */
+  portal?: boolean;
 };
 
 function pad(value: number, length: number): string {
@@ -70,15 +76,21 @@ export function DatePickerField({
   placeholder,
   invalid = false,
   describedBy,
+  minIso = "1900-01-01",
+  maxIso,
+  portal = false,
 }: DatePickerFieldProps) {
   const t = useTranslations("common");
   const { cal, loc } = calendarsFor(calendar, locale);
   const displayValue = toDisplayDate(value, cal, loc);
-  const todayParts = parseIso(today);
-  const maxDate = todayParts
-    ? new DateObject({ ...todayParts, calendar: gregorian, locale: gregorian_en }).convert(cal, loc)
+  const maxParts = parseIso(maxIso ?? today);
+  const maxDate = maxParts
+    ? new DateObject({ ...maxParts, calendar: gregorian, locale: gregorian_en }).convert(cal, loc)
     : undefined;
-  const minDate = new DateObject({ year: 1900, month: 1, day: 1, calendar: gregorian, locale: gregorian_en }).convert(cal, loc);
+  const minParts = parseIso(minIso);
+  const minDate = minParts
+    ? new DateObject({ ...minParts, calendar: gregorian, locale: gregorian_en }).convert(cal, loc)
+    : new DateObject({ year: 1900, month: 1, day: 1, calendar: gregorian, locale: gregorian_en }).convert(cal, loc);
 
   return (
     <div>
@@ -94,6 +106,8 @@ export function DatePickerField({
         minDate={minDate}
         maxDate={maxDate}
         calendarPosition="bottom-start"
+        portal={portal}
+        zIndex={60}
         className="chess-datepicker"
         containerClassName="w-full"
         render={(display, openCalendar) => (
