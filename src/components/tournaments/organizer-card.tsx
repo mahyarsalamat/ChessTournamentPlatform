@@ -23,6 +23,7 @@ export function OrganizerAvatar({
         alt={name}
         width={size}
         height={size}
+        sizes={`${size}px`}
         unoptimized
         className="shrink-0 rounded-xl border bg-background object-cover"
         style={{ width: size, height: size }}
@@ -60,7 +61,7 @@ export function OrganizerCard({ organizer, locale }: { organizer: OrganizerSumma
             <li className="flex items-center gap-2">
               <Phone size={16} className="shrink-0 text-primary" aria-hidden />
               <span className="sr-only">{t("detail.contactPhone")}:</span>
-              <a href={`tel:${organizer.contactPhone}`} dir="ltr" className="rounded-md hover:text-primary">
+              <a href={`tel:${organizer.contactPhone}`} dir="ltr" className="inline-flex min-h-11 items-center rounded-md hover:text-primary">
                 {organizer.contactPhone}
               </a>
             </li>
@@ -74,7 +75,7 @@ export function OrganizerCard({ organizer, locale }: { organizer: OrganizerSumma
                 target="_blank"
                 rel="noopener noreferrer"
                 dir="ltr"
-                className="rounded-md hover:text-primary"
+                className="inline-flex min-h-11 items-center rounded-md hover:text-primary"
               >
                 {organizer.contactTelegram}
               </a>

@@ -10,9 +10,11 @@ export function DemoBanner() {
   const t = useTranslations("common");
   if (process.env.NEXT_PUBLIC_DEMO !== "true") return null;
   return (
-    <aside className="flex items-center justify-center gap-2 bg-soft px-3 py-2 text-center text-sm text-primary">
+    <aside className="flex items-center justify-center gap-2 bg-soft px-3 text-center text-sm text-primary">
       <Info size={16} aria-hidden />
-      {t("demo")}
+      <Link href="/demo-guide" className="inline-flex min-h-11 items-center rounded-sm px-1 font-bold hover:underline">
+        {t("demo")}
+      </Link>
     </aside>
   );
 }

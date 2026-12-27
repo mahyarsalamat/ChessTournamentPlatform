@@ -83,7 +83,10 @@ export default async function TournamentsPage({ searchParams }: TournamentsPageP
       <div className="grid min-w-0 gap-6 xl:grid-cols-[280px_minmax(0,1fr)]">
         <TournamentsFilterPanel provinces={provinces} calendar={calendar} locale={locale} today={today} />
 
-        <section className="min-w-0 space-y-4" aria-label={t("list.title")}>
+        <section className="min-w-0 space-y-4" aria-labelledby="tournament-results-title">
+          <h2 id="tournament-results-title" className="sr-only">
+            {t("list.resultsCount", { count: result.total })}
+          </h2>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <MobileFilters provinces={provinces} calendar={calendar} locale={locale} today={today} />

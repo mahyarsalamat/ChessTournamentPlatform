@@ -37,6 +37,7 @@ export function SortControl() {
       </label>
       <select
         id="tournament-sort"
+        aria-label={t("list.sortLabel")}
         className="field min-h-11 w-auto min-w-0 max-w-[11rem] py-1.5"
         value={query.sort}
         onChange={(event) => commit({ ...query, sort: event.target.value as SortField, page: 1 })}

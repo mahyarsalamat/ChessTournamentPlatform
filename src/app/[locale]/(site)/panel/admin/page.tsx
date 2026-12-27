@@ -2,6 +2,8 @@ import { Coins, LayoutDashboard, ListOrdered, Users } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { PanelDenied } from "@/components/panel/panel-states";
+import { ResetDemoButton } from "@/components/panel/reset-demo-button";
+import { isDemoResetEnabled } from "@/modules/admin/demo-reset-guard";
 import { ForbiddenError, requireRole } from "@/lib/auth/guards";
 import { Link } from "@/lib/i18n/navigation";
 import { PanelError } from "@/modules/panel/errors";
@@ -75,6 +77,17 @@ export default async function AdminOverviewPage() {
           <dd className="mt-1 text-lg font-bold">{formatToman(report.totals.organizerShareToman, locale)}</dd>
         </div>
       </dl>
+      {isDemoResetEnabled() && (
+        <section className="rounded-xl border border-red-200 bg-card p-4 shadow-sm dark:border-red-900" aria-labelledby="demo-reset-title">
+          <h2 id="demo-reset-title" className="font-bold text-red-700 dark:text-red-400">
+            {t("admin.resetDemo")}
+          </h2>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">{t("admin.resetWarning")}</p>
+          <div className="mt-3">
+            <ResetDemoButton />
+          </div>
+        </section>
+      )}
     </div>
   );
 }

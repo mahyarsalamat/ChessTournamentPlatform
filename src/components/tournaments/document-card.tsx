@@ -85,6 +85,7 @@ export function DocumentCard({ file, locale }: DocumentCardProps) {
               alt={roleLabel}
               width={800}
               height={1000}
+              sizes="(max-width: 768px) 90vw, 800px"
               unoptimized
               className="mx-auto h-auto max-h-[560px] w-auto max-w-full rounded object-contain"
             />
