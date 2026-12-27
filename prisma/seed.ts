@@ -1178,11 +1178,11 @@ export async function runSeed(): Promise<void> {
     }
     await prisma.profile.upsert({ where: { userId: admin.id }, create: { userId: admin.id }, update: {} });
 
-    // Demo wallet (Step 5 money prerequisite): player_demo starts with 500,000 Toman.
+    // Restore the player's starting balance on every demo reset.
     await prisma.wallet.upsert({
       where: { userId: player.id },
-      create: { userId: player.id, balanceToman: 500000 },
-      update: { balanceToman: 500000 },
+      create: { userId: player.id, balanceToman: 2_000_000 },
+      update: { balanceToman: 2_000_000 },
     });
 
     const tehranProvinceId = provinceIds.get("Tehran");

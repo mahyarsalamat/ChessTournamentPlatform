@@ -31,6 +31,7 @@
   "reservationCanceled": "This reservation has been canceled.",
   "none": "None",
   "startError": "We couldn’t start the payment. Please try again.",
+  "unavailableRefund": "This registration no longer needed payment. The amount was refunded to your wallet.",
   "refunded": "Your reservation expired. The payment was refunded to your wallet.",
   "credited": "Your wallet has been credited.",
   "pending": "Your payment is awaiting confirmation.",

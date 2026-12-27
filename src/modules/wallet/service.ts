@@ -6,12 +6,10 @@ import { applyWalletAmount, canApplyAdjustment } from "./calc";
 type Tx = Prisma.TransactionClient;
 
 export async function ensureWalletInTx(tx: Tx, userId: string): Promise<{ id: string; balanceToman: number }> {
-  const wallet = await tx.wallet.upsert({
-    where: { userId },
-    create: { userId, balanceToman: 0 },
-    update: {},
-    select: { id: true, balanceToman: true },
-  });
+  await tx.wallet.createMany({ data: [{ userId }], skipDuplicates: true });
+  // All balance writers must read the balance after acquiring the lock.
+  const [wallet] = await tx.$queryRaw<{ id: string; balanceToman: number }[]>`
+    SELECT id, "balanceToman" FROM "Wallet" WHERE "userId" = ${userId} FOR UPDATE`;
   return wallet;
 }
 
@@ -58,6 +56,7 @@ export async function getWalletBalance(userId: string): Promise<number> {
 export async function refundRegistrationToWallet(actor: PanelActor, registrationId: string) {
   assertAdmin(actor);
   return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "Registration" WHERE id = ${registrationId} FOR UPDATE`;
     const registration = await tx.registration.findUnique({
       where: { id: registrationId },
       select: {

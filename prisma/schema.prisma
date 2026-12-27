@@ -78,6 +78,7 @@ enum PaymentStatus {
 enum PaymentProvider {
   ZARINPAL
   FAKE
+  WALLET
 }
 
 model User {

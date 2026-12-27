@@ -1,3 +1,18 @@
+import { normalizeDigits } from "../../lib/numbers";
+
+export const TOPUP_MIN = 10_000;
+export const TOPUP_MAX = 50_000_000;
+
+export function validTopup(amount: number) {
+  return Number.isSafeInteger(amount) && amount >= TOPUP_MIN && amount <= TOPUP_MAX;
+}
+
+export function parseTopup(input: string) {
+  const digits = normalizeDigits(input.trim());
+  const amount = Number(digits);
+  return /^\d+$/.test(digits) && validTopup(amount) ? amount : null;
+}
+
 /** Commission on the entry fee only: floor of gross * percent / 100, integer Toman. */
 export function computeCommission(grossToman: number, percent: number): number {
   const gross = Number.isSafeInteger(grossToman) && grossToman >= 0 ? grossToman : 0;

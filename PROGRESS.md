@@ -1,3 +1,7 @@
+# B3 — Demo wallet
+- Added localized top-ups, paginated history and locked wallet checkout with shared registration settlement.
+- Demo reset clears payments and restores the player wallet to 2,000,000 Toman.
+
 # B2 — Registration payments
 - Added localized checkout, callback, fake gateway, read-only results and registration history with resume links for active reservations.
 

@@ -50,6 +50,7 @@ export async function resetDemoDataCore(): Promise<DemoResetResult> {
 
   await prisma.ledgerEntry.deleteMany();
   await prisma.walletTransaction.deleteMany();
+  await prisma.payment.deleteMany();
   await prisma.registration.deleteMany();
   await prisma.auditLog.deleteMany();
   await prisma.session.deleteMany();

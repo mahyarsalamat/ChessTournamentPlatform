@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { Link } from "@/lib/i18n/navigation";
-import { startRegistrationPayment } from "@/lib/payments";
+import { settleWalletPayment, startRegistrationPayment } from "@/lib/payments";
+import { getWalletBalance } from "@/modules/wallet/service";
 import { DemoBadge } from "../demo-badge";
 import { Checkout } from "./checkout";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -50,6 +51,20 @@ async function Summary({ params, searchParams }: Props) {
     </article>;
   }
 
+  const balance = await getWalletBalance(user.id);
+  const error = (await searchParams).error;
+  async function payRegistrationFromWallet(registrationId: string) {
+    "use server";
+    const owner = await requireUser(path);
+    let paymentId: string;
+    try {
+      paymentId = (await settleWalletPayment(registrationId, owner.id)).id;
+    } catch (cause) {
+      const insufficient = cause instanceof Error && cause.message === "INSUFFICIENT_BALANCE";
+      redirect(`${path}?error=${insufficient ? "balance" : "start"}`);
+    }
+    redirect(`/${locale}/pay/result/${paymentId}`);
+  }
   async function pay() {
     "use server";
     const owner = await requireUser(path);
@@ -75,8 +90,9 @@ async function Summary({ params, searchParams }: Props) {
         <dd>{formatToman(registration.dormFeeToman, locale)}</dd>
         <dt>{t("total")}</dt><dd className="font-bold">{formatToman(registration.totalToman, locale)}</dd>
       </dl>
-      {(await searchParams).error === "start" && <p role="alert">{t("startError")}</p>}
-      <Checkout expiresAt={expiresAt} tournament={href} action={pay} />
+      {error === "start" && <p role="alert">{t("startError")}</p>}
+      <Checkout expiresAt={expiresAt} tournament={href} action={pay} balance={balance}
+        sufficient={balance >= registration.totalToman} walletAction={payRegistrationFromWallet.bind(null, registrationId)} />
     </article>
   );
 }

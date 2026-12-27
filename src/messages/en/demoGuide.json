@@ -44,10 +44,10 @@
     "wallet": {
       "title": "4. Wallet and paying from the wallet",
       "steps": [
-        "The player_demo account has a demo wallet with a 500,000 Toman balance.",
+        "The player_demo account starts with 2,000,000 Toman in its demo wallet.",
         "The admin sees every user's wallet balance under Users in the admin panel.",
         "From the money report the admin can manually add or remove wallet money and record a reason.",
-        "Honest note: player-facing wallet top-up and wallet payment have no UI in this version; balances are visible in the sample data and admin panel."
+        "Top up through the demo gateway in Wallet. Choose Pay from wallet at registration checkout, then check your transaction history."
       ]
     },
     "organizer": {
@@ -82,7 +82,7 @@
   "notIncludedTitle": "What is intentionally not in this demo?",
   "notIncluded": [
     "SMS and email codes; sign-in uses only username and password.",
-    "Real payments and gateway wallet top-ups; payments in this version are simulated.",
+    "Real payments and real-money wallet top-ups; all payments are simulated.",
     "Automatic chess-results reading; top finishers are entered manually by organizers.",
     "Personalized recommendations and internal ratings.",
     "Subscriptions and paid features.",

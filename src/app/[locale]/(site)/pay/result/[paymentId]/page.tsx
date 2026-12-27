@@ -27,8 +27,8 @@ async function Result({ params }: Props) {
         tournament: { select: { titleFa: true, titleEn: true } },
       } },
       walletTransactions: {
-        where: { type: "REFUND", note: "registration-expired-refund" },
-        select: { id: true }, take: 1,
+        where: { type: "REFUND", note: { in: ["registration-expired-refund", "registration-unavailable-refund"] } },
+        select: { note: true }, take: 1,
       },
     },
   });
@@ -42,13 +42,14 @@ async function Result({ params }: Props) {
   const retry = (status === "FAILED" || status === "CANCELED") &&
     registration?.status === "PENDING_PAYMENT" && registration.reservedUntil &&
     registration.reservedUntil > new Date();
+  const refundMessage = payment.walletTransactions[0]?.note === "registration-unavailable-refund" ? t("unavailableRefund") : t("refunded");
   const heading = paid
-    ? refunded ? t("refunded") : wallet ? t("credited") : t("confirmed")
+    ? refunded ? refundMessage : wallet ? t("credited") : t("confirmed")
     : status === "PENDING" ? t("pending") : status === "CANCELED" ? t("canceled") : t("paymentFailed");
 
   return (
     <section className="mx-auto my-8 max-w-lg space-y-5 rounded-xl border bg-card p-5 shadow-sm sm:p-8">
-      <DemoBadge fake={payment.provider === "FAKE"} />
+      <DemoBadge fake={payment.provider === "FAKE" || payment.provider === "WALLET"} />
       <h1 className="text-xl font-bold">{heading}</h1>
       {registration && <p>{localizedText(locale, registration.tournament.titleFa, registration.tournament.titleEn)}</p>}
       <p>{t("total")}: {formatToman(payment.amountToman, locale)}</p>
