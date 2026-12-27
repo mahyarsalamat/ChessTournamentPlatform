@@ -12,8 +12,8 @@ function providerFor(row: { provider: "FAKE" | "ZARINPAL"; fakeApproved: boolean
   return row.provider === "FAKE" ? new FakeProvider(row.fakeApproved) : getPaymentProvider();
 }
 
-export async function startRegistrationPayment(registrationId: string, userId: string) {
-  const provider = getPaymentProvider();
+export async function startRegistrationPayment(registrationId: string, userId: string, locale = "fa") {
+  const provider = getPaymentProvider(locale);
   const payment = await prisma.$transaction(async tx => {
     const registration = await tx.registration.findFirst({ where: { id: registrationId, userId }, include: { tournament: true } });
     if (!registration || registration.status !== "PENDING_PAYMENT" || !registration.reservedUntil || registration.reservedUntil <= new Date()) throw new Error("REGISTRATION_NOT_RESERVED");

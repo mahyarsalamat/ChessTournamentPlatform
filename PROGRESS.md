@@ -1,3 +1,6 @@
+# B2 — Registration payments
+- Added localized checkout, callback, fake gateway, read-only results and registration history with resume links for active reservations.
+
 # A2 — Registration dialog
 - Tournament CTAs, editable profile prefill, consent, dorm selection, live A1 quotes and seat reservations in fa/en.
 - Owner-only `/[locale]/pay/[registrationId]` shows the reservation summary. Payment is deferred.

@@ -18,7 +18,7 @@ export const tomanToRial = (amountToman: number) => amountToman * 10;
 
 const baseUrl = () => (process.env.ZARINPAL_BASE_URL || "https://sandbox.zarinpal.com").replace(/\/$/, "");
 const merchantId = () => process.env.ZARINPAL_MERCHANT_ID || "";
-const networkFailure = (code: string): VerifyPaymentResult => ({ ok: false, alreadyVerified: false, code });
+const networkFailure = (code: VerifyPaymentResult["code"]): VerifyPaymentResult => ({ ok: false, alreadyVerified: false, code });
 
 async function postJson(path: string, body: unknown): Promise<{ data?: Record<string, unknown>; errors?: unknown }> {
   const controller = new AbortController();
