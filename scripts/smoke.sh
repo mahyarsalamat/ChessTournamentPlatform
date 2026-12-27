@@ -28,6 +28,18 @@ check() {
   echo "PASS ${path}: HTTP ${status}"
 }
 
+check_login_redirect() {
+  local path="$1" response status target
+  response="$(curl -sS --max-time 30 -o /dev/null -w '%{http_code} %{redirect_url}' "${BASE_URL}${path}")"
+  status="${response%% *}"
+  target="${response#* }"
+  if [[ ! "$status" =~ ^30[12378]$ || "${target%%\?*}" != "${BASE_URL}/fa/login" ]]; then
+    echo "FAIL ${path}: expected login redirect, received ${response}" >&2
+    exit 1
+  fi
+  echo "PASS ${path}: HTTP ${status} to /fa/login"
+}
+
 check /api/health
 check /fa
 check /en
@@ -37,6 +49,15 @@ check /fa/blog
 check /en/blog
 check /fa/demo-guide
 check /en/demo-guide
+check_login_redirect /fa/wallet
+check_login_redirect /fa/registrations
+
+callback_status="$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' "${BASE_URL}/api/payments/callback")"
+if [[ ! "$callback_status" =~ ^[1-4][0-9]{2}$ ]]; then
+  echo "FAIL /api/payments/callback: expected non-5xx, received ${callback_status}" >&2
+  exit 1
+fi
+echo "PASS /api/payments/callback without parameters: HTTP ${callback_status}"
 
 # One real tournament detail page: take the first linked slug from the list,
 # falling back to a seeded tournament slug.

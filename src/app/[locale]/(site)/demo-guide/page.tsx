@@ -8,7 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-const SCENARIO_KEYS = ["browse", "signup", "register", "wallet", "organizer", "admin"] as const;
+const SCENARIO_KEYS = ["browse", "signup", "register", "wallet", "topup", "organizer", "admin"] as const;
 
 function stringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];

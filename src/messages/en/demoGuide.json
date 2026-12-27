@@ -12,7 +12,7 @@
     "ORGANIZER": "Create and manage their own tournaments and see registrations",
     "PLAYER": "Browse tournaments, complete a profile and use the demo wallet"
   },
-  "scenariosTitle": "Six suggested scenarios",
+  "scenariosTitle": "Seven suggested scenarios",
   "scenarios": {
     "browse": {
       "title": "1. Browse and filter tournaments",
@@ -33,25 +33,33 @@
       ]
     },
     "register": {
-      "title": "3. Register for a tournament with a dormitory",
+      "title": "3. Book a dormitory and pay through the sandbox",
       "steps": [
-        "Open a tournament that has dormitories, such as the Tehran Classical Championship (sample).",
-        "Compare sections and dormitories and the entry fee for each group; host-city players pay less.",
-        "Press Register; if you are signed out, you return to this page after login.",
-        "Honest note: new online checkout is not built in this version and the Register button shows an informational notice; pre-seeded registrations are visible to the organizer and admin in the panel."
+        "Sign in as player_demo. Open a tournament with registration open and dormitory space available, then select Register.",
+        "Choose a section and fill in the required fields using demo details. Select I need accommodation and choose an available dormitory.",
+        "Check the entry fee, dormitory fee and total. Select Continue to payment, then Pay online.",
+        "Complete a successful test payment on the gateway’s sandbox page. No real money moves. When you return, check the confirmed entry in My registrations."
       ]
     },
     "wallet": {
-      "title": "4. Wallet and paying from the wallet",
+      "title": "4. Pay for a registration from your wallet",
       "steps": [
-        "The player_demo account starts with 2,000,000 Toman in its demo wallet.",
-        "The admin sees every user's wallet balance under Users in the admin panel.",
-        "From the money report the admin can manually add or remove wallet money and record a reason.",
-        "Top up through the demo gateway in Wallet. Choose Pay from wallet at registration checkout, then check your transaction history."
+        "As player_demo, open another tournament accepting registrations and select Register.",
+        "Choose a section, complete the required fields and select Continue to payment.",
+        "Compare your wallet balance with the total. If needed, top up using scenario 5 and resume payment before the 15-minute hold expires.",
+        "Select Pay from wallet. Check My registrations for confirmation and Wallet for the debit."
+      ]
+    },
+    "topup": {
+      "title": "5. Top up your wallet",
+      "steps": [
+        "Sign in as player_demo, open Wallet and note the balance.",
+        "Enter a whole amount in Toman within the displayed range and select Top up wallet.",
+        "Complete a successful sandbox payment. Return to Wallet and check the new balance and the top-up in your transaction history."
       ]
     },
     "organizer": {
-      "title": "5. An organizer creates and publishes a tournament",
+      "title": "6. An organizer creates and publishes a tournament",
       "steps": [
         "Sign in as organizer_demo and open Panel from the account menu.",
         "Create a tournament with two sections via New tournament; add a default entry fee to each section and one dormitory.",
@@ -60,12 +68,12 @@
       ]
     },
     "admin": {
-      "title": "6. The admin changes commission and views the money report",
+      "title": "7. Refund a registration and read the money report",
       "steps": [
-        "Sign in as admin_demo and open the admin panel.",
-        "Under Users, change an organizer's default commission percent or change a user's role.",
-        "Under Tournaments, set a commission override for one tournament or unpublish it.",
-        "Under Money report, see gross entry fees, platform commission and organizer payouts, export the CSV, and cancel a registration with a refund to the wallet."
+        "Sign in as admin_demo and open Registrations in the admin panel.",
+        "Find the confirmed registration you made as player_demo and check the tournament and amount.",
+        "Select Cancel and refund to wallet and confirm. The refund goes to the player’s wallet even if they paid online.",
+        "Open Money report and review gross entry fees, platform commission and organizer payouts. Sign back in as player_demo to see the refund in Wallet."
       ]
     }
   },
@@ -77,16 +85,14 @@
   },
   "pwaTitle": "Installing on your phone",
   "pwaText": "Installable PWA support is not built in this version; the site works fully in the mobile browser without installation.",
-  "paymentsTitle": "Payments are simulated",
-  "paymentsText": "No real money moves. This version is not connected to a real payment gateway and wallet amounts only demonstrate the money flow. When a gateway is connected, only the sandbox environment is used.",
+  "paymentsTitle": "Sandbox payments",
+  "paymentsText": "Registration payments, wallet top-ups and refunds use demo funds. No real money moves. The sandbox payment pages belong to Zarinpal’s test service. Use test details only.",
   "notIncludedTitle": "What is intentionally not in this demo?",
   "notIncluded": [
-    "SMS and email codes; sign-in uses only username and password.",
-    "Real payments and real-money wallet top-ups; all payments are simulated.",
-    "Automatic chess-results reading; top finishers are entered manually by organizers.",
-    "Personalized recommendations and internal ratings.",
-    "Subscriptions and paid features.",
-    "Blog and featured sections are placeholders for now; final content arrives in a later step."
+    "SMS or email verification codes and push notifications.",
+    "Real-money payments and wallet top-ups.",
+    "Automatic results import from chess-results.com.",
+    "Blog posts and installation as a progressive web app (PWA)."
   ],
   "resetTitle": "Resetting the demo data",
   "resetText": "If the data gets messy, the site admin can press Reset demo data in the admin panel and type RESET to restore everything. From the command line: npm run db:reset-demo"

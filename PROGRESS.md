@@ -23,11 +23,11 @@
 
 **2026-12-26 · Implemented locally on branch `step7-final-qa`.** The public demo guide, demo-data reset (CLI + admin button), sitemap + link/message checks, extended smoke script, and a full QA/security/performance pass are done. Verification used a disposable local PostgreSQL database (since dropped) and production builds; no Vercel deployment, managed database, Iranian-network check, or real-newcomer test was available in this workspace.
 
-**Precondition found in this codebase:** Steps 4 (player registration/checkout and wallet UI) and 6 (blog manager, featured manager, PWA) are **not present** — the tournament Register button still shows an informational placeholder, `/wallet` and `/registrations` are Step 2 placeholders, `/blog` is a placeholder, and there is no PWA manifest. Since this step must not add features, the demo guide describes scenarios 3–4 honestly (what to review and where seeded registrations/balances are visible) and lists the missing checkout/PWA/blog content under “not in this demo”. Building Step 4/6 UI here would have violated the step scope.
+**Guide refresh:** Registration, checkout, wallet and My registrations are now available. The verification results below describe the original Step 7 QA pass.
 
 ## Implemented
 
-- **Demo guide** (`/demo-guide`, public, linked from the footer and now also from the demo banner, fa+en via new `demoGuide` message namespace): what the project is; a table of the three demo accounts (username, role, capabilities) with the shared password read from `src/lib/demo-accounts.ts` — the same constants the seed now imports; six step-by-step scenarios (browse/filter; sign up + profile; dormant registration review; wallet; organizer creates/publishes; admin commission + money report); language/calendar/theme help; an honest PWA note (not built in this version); the simulated-payments note; what is intentionally not in the demo (SMS/email, real payments, automatic chess-results reading, recommendations, subscriptions); and how to reset demo data.
+- **Demo guide** (`/demo-guide`, Persian and English): shared demo accounts from `src/lib/demo-accounts.ts`, seven walkthroughs (browse, sign up, register with accommodation and pay online, pay from the wallet, top up, publish a tournament, refund and review the money report), settings, sandbox payments, demo limitations and reset instructions.
 - **Demo reset** (`src/modules/admin/reset-demo.ts` + `demo-reset-guard.ts`): one core function backs both `npm run db:reset-demo` (`scripts/reset-demo.ts`) and `POST /api/panel/admin/reset-demo`. It requires `NEXT_PUBLIC_DEMO=true` and (for the API) the admin role, and the API additionally requires typing `RESET` (zod literal). It deletes user-generated data (ledger, wallet transactions, registrations, audit log, sessions, rate-limit events, tournaments, stored files, users), re-runs the exported seed (`runSeed` in `prisma/seed.ts`, with project-root path fallbacks so bundled server code can find `seed-data.json`/`seed-assets`; traced via `outputFileTracingIncludes` in `next.config.ts`), prunes unreferenced files including pre-reset storage objects, and writes a `DEMO_RESET` audit entry as the reseeded admin. The admin overview shows a “Reset demo data” section (demo mode only) whose dialog requires typing `RESET`, traps focus, and closes with Escape; after a reset the admin is signed out (sessions were cleared) and returned to login. Guard unit tests cover anonymous/player/organizer/admin × demo on/off.
 - **Automated checks:** `npm run check:messages` (`scripts/check-messages.mjs`) compares every fa/en message file key-by-key and exits non-zero on any mismatch — currently identical (742 keys across 12 namespaces). `/sitemap.xml` (`src/app/sitemap.ts`) lists static pages per locale plus published tournament and organizer slugs; `npm run crawl:links` (`scripts/crawl-links.mjs`) fetches it and reports any non-200 URL (44 URLs crawled, 0 failures locally). `scripts/smoke.sh` now also checks `/fa|en/tournaments`, `/fa|en/blog`, `/fa|en/demo-guide`, and one real tournament page discovered from the list (seeded-slug fallback).
 - **Removed the temporary probe:** `GET /api/dev/zarinpal-test` and its test are deleted (as Step 1 instructed for Step 7); `DEV_TEST_SECRET` was removed from `.env.example` and `DEPLOY_VERCEL.md`.
@@ -36,7 +36,7 @@
 
 ## Intentionally not done
 
-- No new features (per instructions): no Step 4 checkout/wallet UI, no Step 6 blog/featured/PWA. The demo guide and README state this honestly.
+- The guide refresh adds no features. Blog posts and PWA installation remain unavailable.
 - No Vercel deployment was made from this workspace (no credentials/project available); deploy by pushing this branch and following `DEPLOY_VERCEL.md`, then run `scripts/smoke.sh` against the live URL.
 - Lighthouse was run locally against `127.0.0.1` production builds (see Performance); live-network numbers will differ on Vercel/Iranian networks.
 
@@ -80,10 +80,9 @@ No new variables. `DEV_TEST_SECRET` was **removed** (probe deleted). `NEXT_PUBLI
 
 ## Known issues and decisions
 
-- **Steps 4/6 absent (see preface):** the guide's scenarios 3–4 walk through reviewing fees/dormitories and seeded wallet/registration data instead of completing a new checkout, and say so plainly. If Step 4/6 land later, update scenarios 3, 4, the PWA note and the not-included list.
 - **Reset semantics:** all sessions are deleted (everyone, including the acting admin, is signed out); provinces/cities are kept and re-upserted by the seed; an audit entry written after reseeding records the reset under the reseeded `admin_demo`. Storage objects from before the reset that are no longer referenced are deleted best-effort.
 - **README deploy link:** points to `DEPLOY_VERCEL.md` (the actual deployment guide per brief §16), not the non-existent `DEPLOY.md` named in the prompt.
-- **Gateway resilience:** with the probe removed there is no live gateway call in this build, so there is no gateway-error path to show; `PAYMENT_PROVIDER`/`ZARINPAL_*` remain reserved env vars. If the database is unreachable, `/api/health` returns 503 `{"ok":false}` and pages use the existing error boundary without stack traces.
+- **Payments:** use the Zarinpal sandbox for online checkout and wallet top-ups. The parameterless callback smoke check only verifies that the endpoint avoids a server error.
 - **Rate-limit caveat for demos:** the login limiter is per IP as well as per username, so five failed logins from one network block all logins from that IP for 15 minutes — reset the demo or wait if professors lock themselves out while exploring.
 - The local `chess_dev` database still has its diverged pre-Step 2 migration history; all Step 7 verification ran on a fresh disposable database, since dropped.
 
@@ -95,10 +94,17 @@ Node **24.19.0**, npm **11.17.0**. No dependency added in this step (Lighthouse 
 
 1. Deploy this branch to Vercel (migrate + seed from your machine as in `DEPLOY_VERCEL.md`), then run `BASE_URL=https://<project>.vercel.app bash scripts/smoke.sh` and `node scripts/crawl-links.mjs https://<project>.vercel.app`.
 2. Open the live site on your phone on mobile data (no VPN) and from a second network; confirm everything loads and fonts/styles are same-origin.
-3. Walk the six demo-guide scenarios with a brand-new account; note anything confusing (scenarios 3–4 state their limits honestly — flag if you want the Step 4 checkout built after all).
+3. Walk the seven demo-guide scenarios using a new account for signup and the indicated demo accounts for each role. Use only sandbox payment details.
 4. As `admin_demo`, use **Reset demo data**, type `RESET`, and confirm you are signed out and the seeded accounts/tournaments are back; also confirm `npm run db:reset-demo` refuses to run with `NEXT_PUBLIC_DEMO` unset.
 5. Ask someone who has never seen the site to try it for five minutes without help and note where they get stuck; record a short backup video of the full scenario walkthrough.
 6. On the live HTTPS deployment, confirm the `session` cookie has `Secure` in addition to `HttpOnly`/`SameSite=Lax`, and re-run Lighthouse mobile on Home and Tournaments for production-network numbers.
+
+## Deploy checklist
+
+- [ ] In Vercel Production, set `APP_URL` to the live HTTPS origin, pooled `DATABASE_URL`, direct `DIRECT_URL`, `NEXT_PUBLIC_DEMO=true`, `NATIONAL_ID_KEY` (64 hex characters) and a strong random `SESSION_SECRET`.
+- [ ] Set `PAYMENT_PROVIDER=zarinpal`, `ZARINPAL_BASE_URL=https://sandbox.zarinpal.com`, `ZARINPAL_MERCHANT_ID` (merchant UUID), `STORAGE_PROVIDER=vercel-blob`, `BLOB_READ_WRITE_TOKEN` and `BLOB_ACCESS=public`.
+- [ ] Locally export the production database URLs and matching Blob settings. Run `npm run db:migrate && DATABASE_URL="$DIRECT_URL" npm run db:seed` in Bash. Both operations use the direct connection; keep Vercel's runtime connection pooled.
+- [ ] Deploy and run `bash scripts/smoke.sh "$APP_URL"` with the live HTTPS origin.
 
 ---
 
