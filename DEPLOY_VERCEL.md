@@ -83,6 +83,6 @@ This guide deploys the app to Vercel with an external PostgreSQL database. The V
 
    Expect HTTP 200 on `/api/health`, `/fa` and `/en`, with `{"ok":true}` on health. A 503 means the function could not query PostgreSQL. Verify the pooled URL, SSL settings and deployment environment before continuing.
 
-9. **Payments.** There is no live gateway call in this demo build: the temporary Step 1 probe route was removed in Step 7, and no real money moves. The sandbox provider settings above are reserved for when the payment flow is connected.
+9. **Payments.** The backend supports the `fake` provider for local/demo verification and ZarinPal sandbox requests with `PAYMENT_PROVIDER=zarinpal`. Keep `ZARINPAL_BASE_URL=https://sandbox.zarinpal.com` until production credentials and a production callback setup have been approved. Payment amounts are stored in integer Toman and converted to Rial only for ZarinPal requests. Never expose `ZARINPAL_MERCHANT_ID` to client-side code.
 
 10. **Check access from Iran.** With Wi-Fi and VPN off, open `/fa`, `/en` and `/api/health` over Iranian mobile data. Repeat on at least one other Iranian network, such as a different carrier or a home ISP. Record the carrier/ISP, time, HTTPS result, whether styles and fonts load, and any errors for each network.

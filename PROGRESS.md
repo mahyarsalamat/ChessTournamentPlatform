@@ -2,6 +2,11 @@
 - Tournament CTAs, editable profile prefill, consent, dorm selection, live A1 quotes and seat reservations in fa/en.
 - Owner-only `/[locale]/pay/[registrationId]` shows the reservation summary. Payment is deferred.
 
+# Task B1 — Payments backend
+- Added Prisma Payment model/migration, ZarinPal sandbox and explicitly approved Fake providers, and integer-Toman payment services.
+- Registration and wallet top-up starts use provider authorities; finalization is idempotent and applies wallet, refund, audit, and commission effects transactionally.
+- Expired registration payments refund the full amount to the user wallet; provider tests cover conversion, fake approval, gateway codes, and safe failures.
+
 # A1 — Registration engine
 - `src/lib/registration/quote.ts`: `quoteRegistration`, `reservationExpiresAt`; integer Toman, Tehran start date, time-control rating.
 - `src/lib/registration/index.ts`: `reserveRegistration`, `cancelReservation`, `getAvailability`; reuses `reservedUntil`, `totalToman`, `formSnapshot`.

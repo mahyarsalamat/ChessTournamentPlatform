@@ -62,7 +62,7 @@ Copy `.env.example` to `.env` and fill in at least the first four. Never commit 
 | `SESSION_SECRET` | Long random secret used to sign the 15-minute sign-up step cookie. Sessions use random tokens stored hashed in the database. |
 | `APP_URL` | Public app origin, e.g. `http://127.0.0.1:3100` locally or `https://<project>.vercel.app`. Used for the sitemap. |
 | `NEXT_PUBLIC_DEMO` | `true` shows the demo banner and enables the demo-data reset. Baked in at build time. |
-| `PAYMENT_PROVIDER`, `ZARINPAL_BASE_URL`, `ZARINPAL_MERCHANT_ID` | Reserved for the payment provider (sandbox by default). No real gateway call is made in this demo build. |
+| `PAYMENT_PROVIDER`, `ZARINPAL_BASE_URL`, `ZARINPAL_MERCHANT_ID` | Payment backend provider and ZarinPal sandbox credentials. Use `fake` for local/demo verification; keep the ZarinPal host on sandbox until production approval. |
 | `STORAGE_PROVIDER` | `local` (default) or `vercel-blob`. |
 | `UPLOAD_DIR` | Local upload directory (default `uploads`). |
 | `BLOB_READ_WRITE_TOKEN`, `BLOB_ACCESS` | Vercel Blob token and access mode (`public`/`private`). |

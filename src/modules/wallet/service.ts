@@ -15,6 +15,22 @@ export async function ensureWalletInTx(tx: Tx, userId: string): Promise<{ id: st
   return wallet;
 }
 
+export async function creditWalletInTx(
+  tx: Tx,
+  wallet: { id: string; balanceToman: number },
+  amountToman: number,
+  type: "TOPUP" | "REFUND",
+  paymentId: string,
+  note: string,
+) {
+  if (!Number.isSafeInteger(amountToman) || amountToman <= 0) throw new Error("INVALID_WALLET_CREDIT");
+  const balanceAfter = applyWalletAmount(wallet.balanceToman, amountToman);
+  await tx.wallet.update({ where: { id: wallet.id }, data: { balanceToman: balanceAfter } });
+  return tx.walletTransaction.create({
+    data: { walletId: wallet.id, type, amountToman, balanceAfter, paymentId, note },
+  });
+}
+
 export async function writeAuditInTx(
   tx: Tx,
   actorId: string | null,
