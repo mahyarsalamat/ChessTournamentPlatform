@@ -4,7 +4,6 @@ import { cookies } from "next/headers";
 import { Link } from "@/lib/i18n/navigation";
 import { settleWalletPayment, startRegistrationPayment } from "@/lib/payments";
 import { getWalletBalance } from "@/modules/wallet/service";
-import { DemoBadge } from "../demo-badge";
 import { Checkout } from "./checkout";
 import { getLocale, getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/auth/guards";
@@ -81,7 +80,6 @@ async function Summary({ params, searchParams }: Props) {
   return (
     <article className="mx-auto my-8 max-w-xl space-y-5 rounded-xl border bg-card p-5">
       <h1 className="text-xl font-bold">{t("summary")}</h1>
-      <DemoBadge />
       <h2>{localizedText(locale, tournament.titleFa, tournament.titleEn)}</h2>
       <dl className="grid grid-cols-2 gap-3">
         <dt>{t("sectionId")}</dt><dd>{localizedText(locale, section.nameFa, section.nameEn)}</dd>

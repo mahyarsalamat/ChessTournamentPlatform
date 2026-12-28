@@ -9,8 +9,6 @@ const localeSchema = z.enum(routing.locales);
 const namespaces = [
   "common", "nav", "home", "auth", "profile", "tournaments", "registration", "wallet", "panel", "errors",
   "organizers", "entry",
-  "organizers",
-  "demoGuide",
 ] as const;
 
 export default getRequestConfig(async ({ locale: override }) => {

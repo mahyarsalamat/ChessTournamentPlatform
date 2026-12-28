@@ -6,7 +6,6 @@ import { prisma } from "@/lib/db";
 import { Link } from "@/lib/i18n/navigation";
 import { formatToman } from "@/lib/money";
 import { localizedText } from "@/modules/tournaments/localize";
-import { DemoBadge } from "../../demo-badge";
 
 type Props = { params: Promise<{ paymentId: string }> };
 
@@ -49,7 +48,6 @@ async function Result({ params }: Props) {
 
   return (
     <section className="mx-auto my-8 max-w-lg space-y-5 rounded-xl border bg-card p-5 shadow-sm sm:p-8">
-      <DemoBadge fake={payment.provider === "FAKE" || payment.provider === "WALLET"} />
       <h1 className="text-xl font-bold">{heading}</h1>
       {registration && <p>{localizedText(locale, registration.tournament.titleFa, registration.tournament.titleEn)}</p>}
       <p>{t("total")}: {formatToman(payment.amountToman, locale)}</p>

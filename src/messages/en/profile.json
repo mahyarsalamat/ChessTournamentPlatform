@@ -1,7 +1,7 @@
 {
   "title": "Profile",
   "intro": "Everything here is optional. Fill in what you like and save each section; you can come back anytime.",
-  "welcome": "Welcome to Chess Arena! Your account is ready. Take your time with your profile — or skip it for now.",
+  "welcome": "Welcome to tchess! Your account is ready. Take your time with your profile — or skip it for now.",
   "welcomeDismiss": "Got it",
   "accountLabel": "Signed in as {username}",
   "optional": "Optional",
@@ -50,7 +50,7 @@
   "notifications": "Notifications",
   "notificationsOn": "On",
   "notificationsOff": "Off",
-  "notificationsHint": "Stored with your profile only. Nothing is sent in this demo.",
+  "notificationsHint": "Stored with your profile only.",
   "unsavedTitle": "Leave without saving?",
   "unsavedBody": "You have unsaved changes in your profile. If you leave now, they will be lost.",
   "unsavedStay": "Stay on this page",

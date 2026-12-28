@@ -4,7 +4,6 @@ import { cookies } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 import { formatToman } from "@/lib/money";
-import { DemoBadge } from "../../demo-badge";
 
 type Props = { params: Promise<{ authority: string }> };
 
@@ -40,7 +39,6 @@ async function Gateway({ params }: Props) {
 
   return (
     <section className="mx-auto my-8 max-w-md space-y-5 rounded-xl border bg-card p-6 text-center shadow-sm">
-      <DemoBadge fake />
       <h1 className="text-xl font-bold">{t("gateway")}</h1>
       <p>{t("total")}: <strong>{formatToman(payment.amountToman, locale)}</strong></p>
       <form action={respond} className="grid gap-3">

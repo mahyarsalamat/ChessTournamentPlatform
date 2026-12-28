@@ -55,10 +55,7 @@ async function Wallet({ searchParams }: Props) {
 
   return <article className="mx-auto my-6 max-w-2xl space-y-5">
     <header className="space-y-4 rounded-xl border bg-card p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-bold">{t("title")}</h1>
-        <span className="rounded-md bg-amber-100 px-3 py-2 text-sm font-bold text-amber-950 dark:bg-amber-900 dark:text-amber-50">{t("demo")}</span>
-      </div>
+      <h1 className="text-xl font-bold">{t("title")}</h1>
       <p className="rounded-lg bg-soft p-4">{t("balance")}
         <strong className="mt-1 block text-2xl tabular-nums">{formatToman(wallet?.balanceToman ?? 0, locale)}</strong>
       </p>

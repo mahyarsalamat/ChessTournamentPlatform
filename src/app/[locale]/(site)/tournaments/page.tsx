@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, SearchX } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { FeaturedSlot } from "@/components/tournaments/featured-slot";
 import { MobileFilters } from "@/components/tournaments/mobile-filters";
 import { SortControl } from "@/components/tournaments/sort-control";
 import { TournamentCard } from "@/components/tournaments/tournament-card";
@@ -10,6 +9,7 @@ import { TournamentsFilterPanel } from "@/components/tournaments/tournaments-fil
 import { tehranDateIso } from "@/lib/age";
 import { getCalendar } from "@/lib/calendar";
 import { formatNumber } from "@/lib/numbers";
+import { SITE_NAME } from "@/lib/site";
 import { localizedTournamentListHref } from "@/modules/tournaments/links";
 import { getProvinceOptions } from "@/modules/profiles/queries";
 import { parseTournamentListQuery } from "@/modules/tournaments/schemas";
@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description,
-    openGraph: { title, description, type: "website" },
+    openGraph: { title, description, type: "website", siteName: SITE_NAME },
   };
 }
 
@@ -96,8 +96,6 @@ export default async function TournamentsPage({ searchParams }: TournamentsPageP
               {t("list.resultsCount", { count: result.total })}
             </p>
           </div>
-
-          <FeaturedSlot />
 
           {result.items.length === 0 ? (
             <div className="flex flex-col items-center gap-4 rounded-xl border bg-card px-6 py-12 text-center shadow-sm">

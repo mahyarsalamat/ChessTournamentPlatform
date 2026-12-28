@@ -6,6 +6,7 @@ import { getCalendar } from "@/lib/calendar";
 import { formatDate } from "@/lib/dates";
 import { Link } from "@/lib/i18n/navigation";
 import { formatNumber } from "@/lib/numbers";
+import { SITE_NAME } from "@/lib/site";
 import { getUpcomingTournamentCards } from "@/modules/tournaments/service";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,9 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = t("metaTitle");
   const description = t("metaDescription");
   return {
-    title,
+    title: { absolute: title },
     description,
-    openGraph: { title, description, type: "website" },
+    openGraph: { title, description, type: "website", siteName: SITE_NAME },
   };
 }
 
@@ -112,7 +113,7 @@ export default async function Home() {
         </ol>
       </section>
 
-      {/* Puzzle widget placeholder: must stay the last element above the layout footer. */}
+      {/* Puzzle widget slot: must stay the last element above the layout footer. */}
       <div id="puzzle-slot" />
     </div>
   );

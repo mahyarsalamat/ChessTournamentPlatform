@@ -3,11 +3,12 @@ import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Navigation } from "@/components/navigation";
-import { DemoBanner, Footer, Header } from "@/components/shell";
+import { Footer, Header } from "@/components/shell";
 import { ToastProvider } from "@/components/toast";
 import { SessionProvider } from "@/lib/auth/client";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getCalendar } from "@/lib/calendar";
+import { SITE_NAME } from "@/lib/site";
 import { ThemeScript } from "@/components/theme-toggle";
 import { palette } from "@/lib/theme";
 import "../globals.css";
@@ -24,8 +25,11 @@ const vazirmatn = localFont({
 export const viewport: Viewport = { viewportFit: "cover" };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("common");
-  return { title: t("brand") };
+  return {
+    title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+    applicationName: SITE_NAME,
+    openGraph: { siteName: SITE_NAME },
+  };
 }
 
 export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
@@ -51,7 +55,6 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
               <a href="#main" className="sr-only focus:fixed focus:start-4 focus:top-4 focus:z-20 focus:not-sr-only focus:rounded-md focus:bg-card focus:p-3">
                 {t("skip")}
               </a>
-              <DemoBanner />
               <Header calendar={calendar} />
               <main id="main" tabIndex={-1} className="shell grid flex-1 place-items-center py-10">
                 {children}

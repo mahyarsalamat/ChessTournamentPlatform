@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/db";
 import { routing } from "@/lib/i18n/routing";
 
-const STATIC_PATHS = ["", "/tournaments", "/blog", "/demo-guide", "/login", "/signup"] as const;
+const STATIC_PATHS = ["", "/tournaments", "/login", "/signup"] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");

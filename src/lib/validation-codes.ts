@@ -3,6 +3,8 @@ export const VALIDATION_CODES = [
   "invalid",
   "phoneInvalid",
   "emailInvalid",
+  "phoneTaken",
+  "emailTaken",
   "usernameRequired",
   "usernameLength",
   "usernameChars",

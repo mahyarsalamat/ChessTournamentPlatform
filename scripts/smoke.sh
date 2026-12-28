@@ -45,10 +45,6 @@ check /fa
 check /en
 check /fa/tournaments
 check /en/tournaments
-check /fa/blog
-check /en/blog
-check /fa/demo-guide
-check /en/demo-guide
 check_login_redirect /fa/wallet
 check_login_redirect /fa/registrations
 

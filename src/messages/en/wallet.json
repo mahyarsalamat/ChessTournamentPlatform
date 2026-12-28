@@ -1,11 +1,10 @@
 {
   "title": "Wallet",
-  "demo": "Demo: virtual money",
   "balance": "Wallet balance",
   "amount": "Top-up amount (Toman)",
   "range": "Enter a whole amount from {min} to {max} Toman.",
   "invalid": "Enter a valid top-up amount.",
-  "startError": "Could not start the demo top-up. Please try again.",
+  "startError": "Could not start the top-up. Please try again.",
   "topup": "Top up wallet",
   "pay": "Pay from wallet",
   "insufficient": "Not enough balance",

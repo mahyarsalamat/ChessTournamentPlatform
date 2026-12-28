@@ -1,8 +1,5 @@
-import { Newspaper } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { Placeholder } from "@/components/placeholder";
+import { notFound } from "next/navigation";
 
-export default function Blog() {
-  const t = useTranslations("nav");
-  return <Placeholder title={t("blog")} icon={Newspaper} />;
+export default function BlogPage() {
+  notFound();
 }

@@ -1,5 +1,5 @@
 {
-  "metaFallbackDescription": "Organizer profile with upcoming and past tournaments on Chess Arena.",
+  "metaFallbackDescription": "Organizer profile with upcoming and past tournaments on tchess.",
   "label": "Organizer",
   "upcomingCount": "{count} upcoming tournament(s)",
   "pastCount": "{count} past tournament(s)",

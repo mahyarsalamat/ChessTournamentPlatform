@@ -28,6 +28,7 @@ import { formatDateTime } from "@/lib/dates";
 import { safeHttpUrl } from "@/lib/files";
 import { Link } from "@/lib/i18n/navigation";
 import { formatNumber } from "@/lib/numbers";
+import { SITE_NAME } from "@/lib/site";
 import { localizedText, localizedTextOrNull } from "@/modules/tournaments/localize";
 import {
   getTournamentBySlug,
@@ -75,6 +76,7 @@ export async function generateMetadata({ params }: TournamentMetadataProps): Pro
       title,
       description,
       type: "article",
+      siteName: SITE_NAME,
       locale: locale === "fa" ? "fa_IR" : "en_US",
       images: imageUrl ? [{ url: imageUrl, alt: title }] : undefined,
     },

@@ -22,7 +22,6 @@
     "nextPage": "Next page",
     "pageNumber": "Page {page}",
     "paginationLabel": "Tournament pages",
-    "featuredSlot": "Featured tournaments — slot reserved for Step 6",
     "emptyTitle": "No tournaments found",
     "emptyText": "Change or reset the filters to see all tournaments.",
     "emptyReset": "Reset filters",
@@ -151,8 +150,6 @@
     "closedDescription": "The registration window for this tournament has ended.",
     "fullTitle": "The tournament is full",
     "fullDescription": "Contact the organizer to coordinate extra capacity or cancellations.",
-    "placeholderTitle": "Registration arrives in the next step",
-    "placeholderDescription": "The registration form and section selection are added in Step 4A.",
     "open": "Registration is open"
   }
 }

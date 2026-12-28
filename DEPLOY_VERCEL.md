@@ -45,7 +45,7 @@ This guide deploys the app to Vercel with an external PostgreSQL database. The V
 
    `ZARINPAL_MERCHANT_ID` is reserved for the payment provider. Keep the sandbox base URL and use no production payment credentials.
 
-5. **Connect Vercel Blob.** If the import requires **Deploy** to create the project, click it now. In **Storage → Create Database/Store → Blob**, create a store and connect it to the project for Production. Verify that the connection adds `BLOB_READ_WRITE_TOKEN` under that exact name. If needed, copy the store's read/write token into that variable manually. Blob uploads come in Step 3.
+5. **Connect Vercel Blob.** If the import requires **Deploy** to create the project, click it now. In **Storage → Create Database/Store → Blob**, create a store and connect it to the project for Production. Verify that the connection adds `BLOB_READ_WRITE_TOKEN` under that exact name. If needed, copy the store's read/write token into that variable manually. Uploads are stored in this Blob store.
 
 6. **Finish the first production deployment.** Click **Deploy** if still importing. Check the assigned production domain and correct `APP_URL` to match it exactly (HTTPS, no path). If any variables changed after deployment started, use **Deployments → Redeploy**. Wait for **Ready**. Future pushes to the production branch trigger deployments. The build generates Prisma Client and builds Next.js without touching the database.
 
@@ -72,7 +72,19 @@ This guide deploys the app to Vercel with an external PostgreSQL database. The V
    unset DATABASE_URL DIRECT_URL
    ```
 
-   `db:migrate` runs `prisma migrate deploy` using `DIRECT_URL`. The seed command uses the direct URL locally too and loads the full demo data (accounts, tournaments, files). Keep the deployed application's `DATABASE_URL` pooled.
+   `db:migrate` runs `prisma migrate deploy` using `DIRECT_URL`. The seed command uses the direct URL locally too and loads the sample data (accounts, tournaments, files). Keep the deployed application's `DATABASE_URL` pooled.
+
+   **Create the admin account.** Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` (at least 10 characters) in the environment while `DATABASE_URL` points at the intended production database, then run:
+
+   ```bash
+   read -rp 'Admin username: ' ADMIN_USERNAME
+   read -rsp 'Admin password (at least 10 characters): ' ADMIN_PASSWORD; echo
+   export ADMIN_USERNAME ADMIN_PASSWORD
+   npm run admin:create
+   unset ADMIN_USERNAME ADMIN_PASSWORD
+   ```
+
+   The command hashes the password with Argon2id and creates the user with role `ADMIN`, or updates the existing user with that username to the `ADMIN` role and the new password. It touches no other data. Keep the credentials out of Git and shell history; on Windows PowerShell, set them with `Read-Host` / `Read-Host -MaskInput` before running `npm.cmd run admin:create`. Never commit or print the password.
 
 8. **Open the production site and run the smoke check.** In a signed-out browser, confirm valid HTTPS, Persian RTL at `/fa` and English LTR at `/en`. In Bash, substitute your domain:
 
@@ -83,6 +95,6 @@ This guide deploys the app to Vercel with an external PostgreSQL database. The V
 
    Expect HTTP 200 on `/api/health`, `/fa` and `/en`, with `{"ok":true}` on health. A 503 means the function could not query PostgreSQL. Verify the pooled URL, SSL settings and deployment environment before continuing.
 
-9. **Payments.** The backend supports the `fake` provider for local/demo verification and ZarinPal sandbox requests with `PAYMENT_PROVIDER=zarinpal`. Keep `ZARINPAL_BASE_URL=https://sandbox.zarinpal.com` until production credentials and a production callback setup have been approved. Payment amounts are stored in integer Toman and converted to Rial only for ZarinPal requests. Never expose `ZARINPAL_MERCHANT_ID` to client-side code.
+9. **Payments.** The backend supports the `fake` provider for local verification and ZarinPal sandbox requests with `PAYMENT_PROVIDER=zarinpal`. Keep `ZARINPAL_BASE_URL=https://sandbox.zarinpal.com` until production credentials and a production callback setup have been approved. Payment amounts are stored in integer Toman and converted to Rial only for ZarinPal requests. Never expose `ZARINPAL_MERCHANT_ID` to client-side code.
 
 10. **Check access from Iran.** With Wi-Fi and VPN off, open `/fa`, `/en` and `/api/health` over Iranian mobile data. Repeat on at least one other Iranian network, such as a different carrier or a home ISP. Record the carrier/ISP, time, HTTPS result, whether styles and fonts load, and any errors for each network.

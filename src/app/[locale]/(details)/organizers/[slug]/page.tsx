@@ -9,6 +9,7 @@ import { TournamentCard } from "@/components/tournaments/tournament-card";
 import { getCalendar } from "@/lib/calendar";
 import { safeHttpUrl } from "@/lib/files";
 import { Link } from "@/lib/i18n/navigation";
+import { SITE_NAME } from "@/lib/site";
 import { formatNumber } from "@/lib/numbers";
 import { localizedText, localizedTextOrNull } from "@/modules/tournaments/localize";
 import { getOrganizerBySlug, getOrganizerSeo, organizerExists } from "@/modules/tournaments/service";
@@ -51,6 +52,7 @@ export async function generateMetadata({ params }: OrganizerMetadataProps): Prom
       title: name,
       description,
       type: "profile",
+      siteName: SITE_NAME,
       locale: locale === "fa" ? "fa_IR" : "en_US",
       images: logoUrl ? [{ url: logoUrl, alt: name }] : undefined,
     },

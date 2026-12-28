@@ -105,8 +105,8 @@ footer { margin-top: 20px; border-top: 1px solid #e0e6e2; padding-top: 8px; font
 <div class="intro">${intro}</div>
 ${sections}
 <footer>
-  <span>میدان شطرنج · نسخهٔ نمایشی (نمونه)</span>
-  <span class="ltr">Chess Arena demo document · sample</span>
+  <span>tchess · سند نمونه</span>
+  <span class="ltr">tchess · sample document</span>
 </footer>
 </body>
 </html>`;
@@ -170,7 +170,7 @@ body {
   </div>
   <div class="tags"><span>${tagFa}</span><span>${tagEn}</span><span>جزئیات در صفحهٔ مسابقه</span></div>
   <div class="footer">
-    <div class="brand">میدان شطرنج<small>Chess Arena · Demo Poster</small></div>
+    <div class="brand">tchess<small>Sample poster</small></div>
     <div class="date">${tagEn}<br/>Sample poster asset</div>
   </div>
   <div class="checker bottom">${"<span></span>".repeat(40)}</div>
@@ -220,7 +220,7 @@ const regulations = documentHtml({
   titleFa: "آیین‌نامهٔ مسابقهٔ نمونه (نمونه)",
   titleEn: "Sample Tournament Regulations (sample)",
   intro:
-    "این آیین‌نامه یک سند نمونه برای نسخهٔ نمایشی میدان شطرنج است. همهٔ نام‌ها، مبلغ‌ها و قوانین آن ساختگی‌اند و برای آزمودن نمایش فایل‌ها در صفحهٔ مسابقه به کار می‌روند.",
+    "این آیین‌نامه یک سند نمونه برای tchess است. همهٔ نام‌ها، مبلغ‌ها و قوانین آن ساختگی‌اند و برای بررسی بارگذاری فایل‌ها در صفحهٔ مسابقه به کار می‌روند.",
   sections: `
   <h2>۱. ساختار و سیستم بازی</h2>
   <p>مسابقه در جدول‌های اعلام‌شده در صفحهٔ رویداد برگزار می‌شود. سیستم بازی بر اساس تعداد شرکت‌کنندگان هر جدول پیش از آغاز مسابقه توسط برگزارکننده اعلام می‌شود.</p>
@@ -232,7 +232,7 @@ const regulations = documentHtml({
   <p>حاضر شدن بازیکنان پیش از آغاز هر دور الزامی است. تأخیر بیش از میزان اعلام‌شده در جدول مسابقه ممکن است به باخت دور بیانجامد. برنامهٔ زمانی در سند «برنامهٔ زمانی» منتشر می‌شود.</p>
   <h2>۵. رفتار حرفه‌ای</h2>
   <p>استفاده از تلفن همراه در سالن مسابقه ممنوع است. رفتار محترمانه با دیگر بازیکنان، داوران و میزبانان انتظار می‌رود. رأی داور در موارد انضباطی قطعی است.</p>
-  <p class="ltr">Sample document only. All names, amounts and rules are fictional and exist to demonstrate file uploads and downloads in the demo.</p>
+  <p class="ltr">Sample document only. All names, amounts and rules are fictional and exist for file upload and download checks.</p>
   `,
 });
 
@@ -252,8 +252,8 @@ const prizes = documentHtml({
     </tbody>
   </table>
   <h2>یادداشت</h2>
-  <p>جوایز نقدی پس از پایان مسابقه و تأیید نتایج توسط برگزارکننده پرداخت می‌شود. این جدول صرفاً یک نمونهٔ نمایشی است.</p>
-  <p class="ltr">Sample prize table (sample). Fictional amounts in Toman for demonstration only.</p>
+  <p>جوایز نقدی پس از پایان مسابقه و تأیید نتایج توسط برگزارکننده پرداخت می‌شود. این جدول صرفاً یک نمونه است.</p>
+  <p class="ltr">Sample prize table (sample). Fictional amounts in Toman.</p>
   `,
 });
 
@@ -271,7 +271,7 @@ Sample Tournament Schedule (sample)
 - ۱۴:۳۰: اعلام نتایج موقت
 - ۱۷:۰۰: مراسم اهدای جوایز
 
-All times are sample times in Tehran. This schedule is fictional content for the demo (sample).
+All times are sample times in Tehran. This schedule is for a sample tournament.
 `;
 
 const onlineScheduleText = `برنامهٔ زمانی مسابقهٔ آنلاین نمونه (نمونه)
@@ -292,7 +292,7 @@ Additional Notes (sample)
 - برای هماهنگی ظرفیت اضافه یا انصراف با برگزارکننده تماس بگیرید.
 - این متن یک سند نمونه برای آزمودن نمایش فایل متنی در صفحهٔ مسابقه است.
 
-Sample text document for the demo. All details are fictional (sample).
+Sample text document. All details are fictional (sample).
 `;
 
 const outputs = [

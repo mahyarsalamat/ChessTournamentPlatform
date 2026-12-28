@@ -24,6 +24,7 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env prisma/seed.ts",
     "db:reset-demo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env scripts/reset-demo.ts",
+    "admin:create": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env scripts/create-admin.ts",
     "check:messages": "node scripts/check-messages.mjs",
     "crawl:links": "node scripts/crawl-links.mjs"
   },
