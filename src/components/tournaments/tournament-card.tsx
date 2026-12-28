@@ -7,6 +7,8 @@ import { Link } from "@/lib/i18n/navigation";
 import { formatToman } from "@/lib/money";
 import { formatNumber } from "@/lib/numbers";
 import type { TournamentCardData } from "@/modules/tournaments/service";
+import type { FeaturedKindValue } from "@/modules/featured/rules";
+import { FeaturedKindBadge } from "@/components/featured/featured-kind-badge";
 import { localizedText } from "@/modules/tournaments/localize";
 import { cn } from "@/lib/utils";
 import { AudienceChips, ModeBadge, TimeControlBadge } from "./badges";
@@ -15,9 +17,11 @@ type TournamentCardProps = {
   tournament: TournamentCardData;
   locale: Locale;
   calendar: Calendar;
+  /** Active featured label for this tournament, when it is in the featured strip. */
+  featuredKind?: FeaturedKindValue;
 };
 
-export function TournamentCard({ tournament, locale, calendar }: TournamentCardProps) {
+export function TournamentCard({ tournament, locale, calendar, featuredKind }: TournamentCardProps) {
   const t = useTranslations("tournaments");
   const title = localizedText(locale, tournament.titleFa, tournament.titleEn);
   const start = formatDate(tournament.startsAt, locale, calendar);
@@ -54,6 +58,7 @@ export function TournamentCard({ tournament, locale, calendar }: TournamentCardP
   return (
     <article className="flex h-full min-w-0 flex-col gap-4 rounded-xl border bg-card p-5 shadow-sm">
       <div className="flex flex-wrap items-center gap-1.5">
+        {featuredKind && <FeaturedKindBadge kind={featuredKind} />}
         <TimeControlBadge timeControl={tournament.timeControl} />
         <ModeBadge mode={tournament.mode} />
         {tournament.isPast && (

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f6b4f" />
+    <title>آفلاین | tchess</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f5f7f5;
+        --surface: #ffffff;
+        --text: #16211c;
+        --muted: #53615a;
+        --line: #e0e6e2;
+        --primary: #0f6b4f;
+        --on-primary: #ffffff;
+        --soft: #e5f1ec;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1519;
+          --surface: #182127;
+          --text: #e8eeeb;
+          --muted: #9fada7;
+          --line: #28353c;
+          --primary: #46c598;
+          --on-primary: #05231a;
+          --soft: #1b332d;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Vazirmatn", Tahoma, "Segoe UI", system-ui, sans-serif;
+        display: grid;
+        place-items: center;
+        min-height: 100dvh;
+        padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+          max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+        line-height: 1.8;
+      }
+      main {
+        width: 100%;
+        max-width: 30rem;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 1.125rem;
+        padding: 2rem 1.5rem;
+        text-align: center;
+        box-shadow: 0 12px 36px #10251a14;
+      }
+      .logo {
+        width: 4.5rem;
+        height: 4.5rem;
+        margin: 0 auto 1rem;
+        display: block;
+      }
+      h1 { font-size: 1.5rem; margin: 0 0 0.5rem; }
+      p { margin: 0.35rem 0; color: var(--muted); }
+      .en { direction: ltr; font-family: "Segoe UI", system-ui, sans-serif; }
+      .divider { border: 0; border-top: 1px solid var(--line); margin: 1.25rem 0; }
+      .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 1.25rem; }
+      button, a {
+        font: inherit;
+        min-height: 2.75rem;
+        padding: 0.5rem 1.25rem;
+        border-radius: 0.75rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      button {
+        background: var(--primary);
+        color: var(--on-primary);
+        border: 1px solid var(--primary);
+        font-weight: 700;
+      }
+      a { background: var(--soft); color: var(--primary); border: 1px solid transparent; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg class="logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#0f6b4f" />
+        <g transform="translate(4 4)" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z" />
+          <path d="M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.635a1 1 0 0 0-.768 1.64L7 5l-2.32 5.802a2 2 0 0 0 .95 2.526l2.87 1.456" />
+          <path d="m15 5 1.425-1.425m.575 4.425 1.53-1.53M9.713 12.185 7 18" />
+        </g>
+      </svg>
+      <section lang="fa" dir="rtl">
+        <h1>آفلاین هستید</h1>
+        <p>اتصال اینترنت برقرار نیست. پس از وصل شدن دوباره تلاش کنید؛ صفحه‌های عمومی که قبلاً دیده‌اید در دسترس می‌مانند.</p>
+      </section>
+      <hr class="divider" />
+      <section lang="en" dir="ltr">
+        <h1>You are offline</h1>
+        <p class="en">No internet connection. Reconnect and try again; public pages you already visited stay available.</p>
+      </section>
+      <div class="actions">
+        <button type="button" onclick="window.location.reload()">تلاش دوباره · Retry</button>
+        <a href="/fa">tchess</a>
+      </div>
+    </main>
+  </body>
+</html>

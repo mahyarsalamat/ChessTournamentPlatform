@@ -122,6 +122,155 @@
   }
 }
 
+/* Featured strip: CSS-only marquee on fine pointers, scroll-snap row on touch
+   or with reduced motion. Padding/margin keep focus outlines inside the clip. */
+.featured-viewport {
+  overflow: hidden;
+  padding: 0.375rem;
+  margin: -0.375rem;
+}
+.featured-track {
+  display: flex;
+  width: max-content;
+  animation: featured-marquee-ltr var(--featured-duration, 48s) linear infinite;
+  will-change: transform;
+}
+[dir="rtl"] .featured-track {
+  animation-name: featured-marquee-rtl;
+}
+.featured-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  padding-inline-end: 0.75rem;
+  list-style: none;
+}
+.featured-item {
+  flex: 0 0 auto;
+  width: min(19rem, 78vw);
+}
+.featured-viewport:hover .featured-track,
+.featured-viewport:focus-within .featured-track {
+  animation-play-state: paused;
+}
+@keyframes featured-marquee-ltr {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes featured-marquee-rtl {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(50%, 0, 0); }
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .featured-viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0.5rem;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-inline: contain;
+  }
+  .featured-track {
+    animation: none !important;
+    width: max-content;
+  }
+  .featured-group-clone {
+    display: none;
+  }
+  .featured-item {
+    scroll-snap-align: start;
+  }
+}
+
+/* Sanitized Markdown output for blog posts and admin previews. */
+.blog-prose {
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.blog-prose > * + * {
+  margin-top: 1rem;
+}
+.blog-prose h1 { font-size: 1.875rem; line-height: 1.35; font-weight: 700; margin-top: 1.75rem; }
+.blog-prose h2 { font-size: 1.5rem; line-height: 1.4; font-weight: 700; margin-top: 1.6rem; }
+.blog-prose h3 { font-size: 1.25rem; line-height: 1.5; font-weight: 700; margin-top: 1.4rem; }
+.blog-prose h4,
+.blog-prose h5,
+.blog-prose h6 { font-size: 1.1rem; line-height: 1.6; font-weight: 700; margin-top: 1.25rem; }
+.blog-prose h1:first-child,
+.blog-prose h2:first-child,
+.blog-prose h3:first-child {
+  margin-top: 0;
+}
+.blog-prose a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.blog-prose strong { font-weight: 700; }
+.blog-prose em { font-style: italic; }
+.blog-prose ul { list-style: disc; padding-inline-start: 1.5rem; }
+.blog-prose ol { list-style: decimal; padding-inline-start: 1.5rem; }
+.blog-prose li + li { margin-top: 0.35rem; }
+.blog-prose blockquote {
+  border-inline-start: 4px solid var(--primary);
+  background: var(--soft);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+  color: var(--text);
+}
+.blog-prose blockquote > p { margin: 0; }
+.blog-prose code {
+  background: var(--soft);
+  border-radius: 0.35rem;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.9em;
+  direction: ltr;
+  unicode-bidi: embed;
+}
+.blog-prose pre {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  overflow-x: auto;
+  direction: ltr;
+  text-align: left;
+}
+.blog-prose pre code {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  white-space: pre;
+}
+.blog-prose img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.blog-prose hr {
+  border-color: var(--line);
+  margin-block: 1.5rem;
+}
+
+/* Standalone PWA: keep content clear of the status bar and notch. */
+@media (display-mode: standalone) {
+  body {
+    padding-block-start: env(safe-area-inset-top);
+    padding-inline-start: env(safe-area-inset-left);
+    padding-inline-end: env(safe-area-inset-right);
+  }
+}
+@media (display-mode: standalone) and (width >= 64rem) {
+  body {
+    padding-block-end: env(safe-area-inset-bottom);
+  }
+}
+
 /* react-multi-date-picker theme, mapped onto the app's tokens. */
 html .chess-datepicker.rmdp-wrapper {
   background-color: var(--surface);

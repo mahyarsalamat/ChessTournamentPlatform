@@ -4,6 +4,15 @@
     "listDescription": "Search upcoming and past chess tournaments by time control, province, date, audience and rating.",
     "detailFallback": "Tournament details"
   },
+  "featured": {
+    "heading": "Featured tournaments",
+    "ariaLabel": "Featured tournaments",
+    "kinds": {
+      "FEATURED": "Featured",
+      "PROMOTED": "Ad",
+      "TOP_LEVEL": "Top level"
+    }
+  },
   "list": {
     "title": "Tournaments",
     "subtitle": "Find the right event and review its sections, entry fees and documents.",

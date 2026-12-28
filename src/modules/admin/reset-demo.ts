@@ -14,14 +14,16 @@ export type DemoResetResult = {
 };
 
 async function pruneUnreferencedFiles(): Promise<number> {
-  const [links, organizers, files] = await Promise.all([
+  const [links, organizers, blogCovers, files] = await Promise.all([
     prisma.tournamentFile.findMany({ select: { fileId: true } }),
     prisma.organizer.findMany({ select: { logoFileId: true } }),
+    prisma.blogPost.findMany({ select: { coverFileId: true } }),
     prisma.storedFile.findMany({ select: { id: true, path: true } }),
   ]);
   const referenced = new Set<string>([
     ...links.map((link) => link.fileId),
     ...organizers.flatMap((organizer) => (organizer.logoFileId ? [organizer.logoFileId] : [])),
+    ...blogCovers.flatMap((post) => (post.coverFileId ? [post.coverFileId] : [])),
   ]);
   const stale = files.filter((file) => !referenced.has(file.id));
   if (stale.length === 0) return 0;
@@ -55,6 +57,8 @@ export async function resetDemoDataCore(): Promise<DemoResetResult> {
   await prisma.auditLog.deleteMany();
   await prisma.session.deleteMany();
   await prisma.rateLimitEvent.deleteMany();
+  await prisma.featuredItem.deleteMany();
+  await prisma.blogPost.deleteMany();
   await prisma.tournament.deleteMany();
   await prisma.wallet.deleteMany();
   await prisma.storedFile.deleteMany();

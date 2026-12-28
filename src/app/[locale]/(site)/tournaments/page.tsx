@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, SearchX } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { FeaturedStrip } from "@/components/featured/featured-strip";
 import { MobileFilters } from "@/components/tournaments/mobile-filters";
 import { SortControl } from "@/components/tournaments/sort-control";
 import { TournamentCard } from "@/components/tournaments/tournament-card";
@@ -10,6 +11,7 @@ import { tehranDateIso } from "@/lib/age";
 import { getCalendar } from "@/lib/calendar";
 import { formatNumber } from "@/lib/numbers";
 import { SITE_NAME } from "@/lib/site";
+import { getFeaturedStrip } from "@/modules/featured/service";
 import { localizedTournamentListHref } from "@/modules/tournaments/links";
 import { getProvinceOptions } from "@/modules/profiles/queries";
 import { parseTournamentListQuery } from "@/modules/tournaments/schemas";
@@ -48,12 +50,15 @@ export default async function TournamentsPage({ searchParams }: TournamentsPageP
   const params = await searchParams;
   const query = parseTournamentListQuery(params);
   const locale = await getLocale();
-  const [t, calendar, result, provinces] = await Promise.all([
+  const now = new Date();
+  const [t, calendar, result, provinces, featured] = await Promise.all([
     getTranslations("tournaments"),
     getCalendar(locale),
     listTournaments(query),
     getProvinceOptions(),
+    getFeaturedStrip(now),
   ]);
+  const featuredKindByTournament = new Map(featured.map((item) => [item.tournament.id, item.kind]));
   const today = tehranDateIso();
   const paginationPages = pageNumbers(result.page, result.totalPages);
   const resetHref = localizedTournamentListHref(locale, {
@@ -79,6 +84,8 @@ export default async function TournamentsPage({ searchParams }: TournamentsPageP
         <h1 className="text-2xl font-bold sm:text-3xl">{t("list.title")}</h1>
         <p className="max-w-2xl text-muted-foreground">{t("list.subtitle")}</p>
       </header>
+
+      <FeaturedStrip items={featured} locale={locale} calendar={calendar} />
 
       <div className="grid min-w-0 gap-6 xl:grid-cols-[280px_minmax(0,1fr)]">
         <TournamentsFilterPanel provinces={provinces} calendar={calendar} locale={locale} today={today} />
@@ -114,7 +121,12 @@ export default async function TournamentsPage({ searchParams }: TournamentsPageP
             <ul className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {result.items.map((tournament) => (
                 <li key={tournament.id} className="min-w-0">
-                  <TournamentCard tournament={tournament} locale={locale} calendar={calendar} />
+                  <TournamentCard
+                    tournament={tournament}
+                    locale={locale}
+                    calendar={calendar}
+                    featuredKind={featuredKindByTournament.get(tournament.id)}
+                  />
                 </li>
               ))}
             </ul>

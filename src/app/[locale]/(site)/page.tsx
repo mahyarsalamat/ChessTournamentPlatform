@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import { CalendarDays, Search } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { BlogCard } from "@/components/blog/blog-card";
+import { FeaturedStrip } from "@/components/featured/featured-strip";
 import { TournamentCard } from "@/components/tournaments/tournament-card";
 import { getCalendar } from "@/lib/calendar";
 import { formatDate } from "@/lib/dates";
 import { Link } from "@/lib/i18n/navigation";
 import { formatNumber } from "@/lib/numbers";
 import { SITE_NAME } from "@/lib/site";
+import { HOME_BLOG_COUNT } from "@/modules/blog/schemas";
+import { getLatestBlogPosts } from "@/modules/blog/service";
+import { getFeaturedStrip } from "@/modules/featured/service";
 import { getUpcomingTournamentCards } from "@/modules/tournaments/service";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,11 +26,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const t = await getTranslations("home");
+  const [t, tBlog] = await Promise.all([getTranslations("home"), getTranslations("blog")]);
   const locale = await getLocale();
   const calendar = await getCalendar(locale);
   const now = new Date();
-  const upcoming = await getUpcomingTournamentCards(6, now);
+  const [upcoming, featured, blogPosts] = await Promise.all([
+    getUpcomingTournamentCards(6, now),
+    getFeaturedStrip(now),
+    getLatestBlogPosts(HOME_BLOG_COUNT, now),
+  ]);
+  const featuredKindByTournament = new Map(featured.map((item) => [item.tournament.id, item.kind]));
 
   const steps = [
     { title: t("how.step1Title"), text: t("how.step1Text") },
@@ -61,9 +71,7 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Reserved slots for later steps: featured tournaments strip and latest blog posts. */}
-      <div id="featured-slot" hidden data-slot="featured" />
-      <div id="blog-slot" hidden data-slot="blog" />
+      <FeaturedStrip items={featured} locale={locale} calendar={calendar} />
 
       <section id="upcoming" className="min-w-0 scroll-mt-4 space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -86,7 +94,12 @@ export default async function Home() {
           <ul className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {upcoming.map((tournament) => (
               <li key={tournament.id} className="min-w-0">
-                <TournamentCard tournament={tournament} locale={locale} calendar={calendar} />
+                <TournamentCard
+                  tournament={tournament}
+                  locale={locale}
+                  calendar={calendar}
+                  featuredKind={featuredKindByTournament.get(tournament.id)}
+                />
               </li>
             ))}
           </ul>
@@ -111,6 +124,36 @@ export default async function Home() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="min-w-0 space-y-5" aria-labelledby="home-blog-title">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <h2 id="home-blog-title" className="text-2xl font-bold">
+              {tBlog("home.title")}
+            </h2>
+            <p className="text-sm text-muted-foreground">{tBlog("home.subtitle")}</p>
+          </div>
+          <Link
+            href="/blog"
+            className="inline-flex min-h-11 items-center rounded-md text-sm font-bold text-primary hover:underline"
+          >
+            {tBlog("home.viewAll")}
+          </Link>
+        </div>
+        {blogPosts.length === 0 ? (
+          <p className="rounded-xl border border-dashed bg-card px-5 py-10 text-center text-sm text-muted-foreground">
+            {tBlog("home.empty")}
+          </p>
+        ) : (
+          <ul className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {blogPosts.map((post) => (
+              <li key={post.id} className="min-w-0">
+                <BlogCard post={post} locale={locale} calendar={calendar} />
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {/* Puzzle widget slot: must stay the last element above the layout footer. */}

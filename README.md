@@ -91,10 +91,11 @@ Create or update a real administrator account with `ADMIN_USERNAME` and `ADMIN_P
 | `npm test` | Run the Vitest suite. |
 | `npm run build` / `npm start` | Production build / server. |
 | `npm run db:migrate` | Apply migrations (`prisma migrate deploy`). |
-| `npm run db:seed` | Idempotently load provinces, cities, seeded accounts, tournaments, files, registrations and ledger rows. |
+| `npm run db:seed` | Idempotently load provinces, cities, seeded accounts, tournaments, files, registrations, ledger rows, featured items and sample blog posts. |
 | `npm run db:reset-demo` | Clear user-generated data, re-run the seed and prune unreferenced uploads. Requires `NEXT_PUBLIC_DEMO=true`. |
 | `npm run admin:create` | Create or update an ADMIN account from `ADMIN_USERNAME` and `ADMIN_PASSWORD` (at least 10 characters). |
 | `npm run check:messages` | Compare Persian and English message keys; fails on any missing key. |
+| `npm run icons:generate` | Regenerate the PWA icons in `public/icons/` from the app logo SVG (uses a local installed Chrome/Edge). |
 | `npm run crawl:links` | Fetch `/sitemap.xml` from `BASE_URL` and report any non-200 URL. |
 | `bash scripts/smoke.sh` | HTTP smoke check of health, home, tournaments and one tournament page. |
 
@@ -103,7 +104,14 @@ No server process runs migrations or the seed at request time.
 ## What's implemented
 
 - **Public pages:** home, tournament list with filters/sorting, tournament details with sections,
-  fee rules, dormitories, documents and top finishers, public organizer profiles.
+  fee rules, dormitories, documents and top finishers, public organizer profiles, and a bilingual
+  blog (list with category filter and pagination, post pages with sanitized Markdown).
+- **Featured strip:** a slowly scrolling marquee (horizontal snap row on touch/reduced motion) of
+  admin-curated featured/promoted/top-level tournaments on the home and tournament list pages,
+  with click tracking, plus the "Featured" label on tournament cards.
+- **PWA:** web app manifest, generated icons, a hand-written service worker that precaches the
+  offline page and static assets, caches anonymous public pages network-first and never caches
+  auth/payment/wallet/panel/API traffic, plus an install prompt and iOS Safari hint.
 - **Accounts:** two-step sign-up (Iranian mobile or email, contact uniqueness check, signed 15-minute
   cookie, no verification codes unless `REQUIRE_VERIFICATION` is enabled), login with database-backed
   rate limiting, optional profile (identity, chess, location, preferences) with the national ID
@@ -112,8 +120,12 @@ No server process runs migrations or the seed at request time.
   file uploads through shared validation, registrations table with totals and BOM CSV export, and
   organizer profile + logo editing.
 - **Admin panel:** users and roles (granting organizer creates a profile), commission settings,
-  tournament management, registration cancel/refund to wallet, money report with ledger CSV, manual
-  wallet adjustments, and audit log.
+  tournament management, featured strip management (kind, display window, order, click counts),
+  blog management (draft/published, future scheduling, cover uploads, Markdown with live preview),
+  registration cancel/refund to wallet, money report with ledger CSV, manual wallet adjustments,
+  and audit log.
+- **SEO:** `sitemap.xml` (static pages, published tournaments, organizers and published blog posts
+  per locale) and `robots.txt` (private areas disallowed).
 - **Money rules:** integer Toman everywhere; commission applies to the entry fee only; refunds and
   adjustments run in transactions with audit entries.
 
@@ -124,7 +136,7 @@ No server process runs migrations or the seed at request time.
 - Production payment gateway credentials require provider approval; local verification uses the
   configured `fake` provider and ZarinPal uses its test host until approved.
 - Automatic chess-results reading (top finishers are entered manually), personalized
-  recommendations, subscriptions, push notifications and blog content.
+  recommendations, subscriptions and push notifications.
 
 ## Further documentation
 

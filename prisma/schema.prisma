@@ -39,6 +39,23 @@ enum TournamentStatus {
 enum StoredFileKind {
   TOURNAMENT_FILE
   ORGANIZER_LOGO
+  BLOG_COVER
+}
+
+enum FeaturedKind {
+  FEATURED
+  PROMOTED
+  TOP_LEVEL
+}
+
+enum BlogCategory {
+  NEWS
+  ANNOUNCEMENTS
+}
+
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
 }
 
 enum TournamentFileRole {
@@ -228,6 +245,7 @@ model Tournament {
   files                     TournamentFile[]
   results                   TournamentResult[]
   registrations             Registration[]
+  featuredItems             FeaturedItem[]
   createdAt                 DateTime            @default(now()) @db.Timestamptz(3)
   updatedAt                 DateTime            @updatedAt @db.Timestamptz(3)
 
@@ -316,6 +334,7 @@ model StoredFile {
   path            String           @unique
   organizerLogo   Organizer?       @relation("OrganizerLogo")
   tournamentFiles TournamentFile[]
+  blogCover       BlogPost?        @relation("BlogCover")
   createdAt       DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
 
@@ -481,6 +500,45 @@ model AuditLog {
   @@index([actorId])
   @@index([action])
   @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+model FeaturedItem {
+  id           String       @id @default(cuid())
+  tournamentId String
+  tournament   Tournament   @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  kind         FeaturedKind @default(FEATURED)
+  startsAt     DateTime     @db.Timestamptz(3)
+  endsAt       DateTime     @db.Timestamptz(3)
+  sortOrder    Int          @default(0)
+  clicks       Int          @default(0)
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@index([tournamentId])
+  @@index([startsAt, endsAt])
+  @@index([sortOrder])
+}
+
+model BlogPost {
+  id          String       @id @default(cuid())
+  slug        String       @unique
+  titleFa     String
+  titleEn     String?
+  excerpt     String
+  bodyFa      String
+  bodyEn      String?
+  coverFileId String?      @unique
+  coverFile   StoredFile?  @relation("BlogCover", fields: [coverFileId], references: [id], onDelete: SetNull)
+  category    BlogCategory
+  status      BlogStatus   @default(DRAFT)
+  publishedAt DateTime     @default(now()) @db.Timestamptz(3)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@index([status, publishedAt])
+  @@index([category, status, publishedAt])
+  @@index([publishedAt])
   @@index([createdAt])
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Coins, LayoutDashboard, ListOrdered, PlusCircle, Trophy, UserRound, Users } from "lucide-react";
+import { Coins, LayoutDashboard, ListOrdered, Newspaper, PlusCircle, Sparkles, Trophy, UserRound, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,8 @@ function itemsForRole(role: RoleValue): NavItem[] {
     items.push({ href: "/panel/admin/tournaments", labelKey: "nav.adminTournaments", icon: ListOrdered });
     items.push({ href: "/panel/admin/registrations", labelKey: "nav.adminRegistrations", icon: LayoutDashboard });
     items.push({ href: "/panel/admin/money", labelKey: "nav.adminMoney", icon: Coins });
+    items.push({ href: "/panel/admin/featured", labelKey: "nav.adminFeatured", icon: Sparkles });
+    items.push({ href: "/panel/admin/blog", labelKey: "nav.adminBlog", icon: Newspaper });
   }
   return items;
 }

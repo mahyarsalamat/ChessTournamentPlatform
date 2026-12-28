@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Navigation } from "@/components/navigation";
+import { InstallPrompt } from "@/components/pwa/install-prompt";
+import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import { Footer, Header } from "@/components/shell";
 import { ToastProvider } from "@/components/toast";
 import { SessionProvider } from "@/lib/auth/client";
@@ -28,6 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
     applicationName: SITE_NAME,
+    icons: { apple: "/icons/apple-touch-icon.png" },
     openGraph: { siteName: SITE_NAME },
   };
 }
@@ -60,6 +63,8 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
                 {children}
               </main>
               <Footer />
+              <InstallPrompt />
+              <ServiceWorkerRegister />
               <Navigation mobile />
             </ToastProvider>
           </SessionProvider>

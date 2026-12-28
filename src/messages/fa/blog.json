@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "listTitle": "وبلاگ",
+    "listDescription": "تازه‌ها، اخبار و اطلاعیه‌های مسابقات شطرنج tchess.",
+    "detailFallback": "مطلب وبلاگ"
+  },
+  "list": {
+    "title": "وبلاگ",
+    "subtitle": "تازه‌ها، اخبار و اطلاعیه‌های مسابقات شطرنج tchess.",
+    "all": "همه",
+    "emptyTitle": "هنوز مطلبی منتشر نشده است",
+    "emptyText": "به‌زودی خبرها و اطلاعیه‌های مسابقات اینجا منتشر می‌شود.",
+    "readMore": "خواندن مطلب",
+    "resultsCount": "{count, plural, one {# مطلب} other {# مطلب}}",
+    "previousPage": "صفحهٔ قبل",
+    "nextPage": "صفحهٔ بعد",
+    "pageNumber": "صفحهٔ {page}",
+    "paginationLabel": "صفحه‌بندی وبلاگ"
+  },
+  "category": {
+    "NEWS": "اخبار",
+    "ANNOUNCEMENTS": "اطلاعیه‌ها"
+  },
+  "detail": {
+    "backToList": "بازگشت به وبلاگ",
+    "publishedOn": "انتشار در {date}",
+    "fallbackNotice": "این مطلب هنوز به انگلیسی ترجمه نشده است و به فارسی نمایش داده می‌شود."
+  },
+  "home": {
+    "title": "تازه‌های وبلاگ",
+    "subtitle": "آخرین خبرها و اطلاعیه‌های مسابقات.",
+    "viewAll": "همهٔ مطالب وبلاگ",
+    "empty": "هنوز مطلبی منتشر نشده است."
+  }
+}

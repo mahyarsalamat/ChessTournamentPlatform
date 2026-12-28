@@ -21,6 +21,7 @@ export type PanelErrorCode =
   | "tournamentCanceled"
   | "userNotFound"
   | "organizerNotFound"
+  | "slugTaken"
   | "demoDisabled";
 
 export class PanelError extends Error {

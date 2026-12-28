@@ -1029,6 +1029,100 @@ function fillerUsername(fillerNumber: number): string {
   return `${FILLER_USERNAME_PREFIX}${String(fillerNumber).padStart(2, "0")}`;
 }
 
+// Deterministic featured strip items for upcoming, non-full sample tournaments.
+const FEATURED_SEEDS = [
+  {
+    id: "seed-featured-tehran-classical",
+    tournamentSlug: "tehran-classical-championship-sample",
+    kind: "FEATURED" as const,
+  },
+  {
+    id: "seed-featured-tabriz-blitz",
+    tournamentSlug: "tabriz-blitz-open-sample",
+    kind: "PROMOTED" as const,
+  },
+  {
+    id: "seed-featured-online-rapid",
+    tournamentSlug: "online-rapid-weekly-sample",
+    kind: "TOP_LEVEL" as const,
+  },
+];
+
+type SeedBlogPost = {
+  slug: string;
+  titleFa: string;
+  titleEn: string;
+  excerpt: string;
+  bodyFa: string;
+  bodyEn: string;
+  category: "NEWS" | "ANNOUNCEMENTS";
+  coverAsset: string;
+  publishedOffsetDays: number;
+};
+
+const BLOG_SEEDS: SeedBlogPost[] = [
+  {
+    slug: "sample-spring-classical-announcement",
+    titleFa: "اطلاعیهٔ قهرمانی فکری تهران (نمونه)",
+    titleEn: "Tehran Classical Championship announcement (sample)",
+    excerpt:
+      "ثبت‌نام قهرمانی فکری تهران در جدول‌های آزاد، بانوان و نوجوانان باز است. همهٔ جزئیات این مطلب نمونه است.",
+    bodyFa: `## دربارهٔ رویداد
+
+قهرمانی فکری تهران در سه جدول **آزاد**، **بانوان** و **نوجوانان زیر ۱۴ سال** برگزار می‌شود.
+
+- ثبت‌نام تا پیش از آغاز مسابقه از صفحهٔ رویداد انجام می‌شود.
+- خوابگاه‌های اقامتی با ظرفیت محدود در دسترس است.
+- همهٔ نام‌ها، ساعت‌ها و مبلغ‌ها در این مطلب نمونه‌اند.
+
+> پیش از ثبت‌نام، آیین‌نامهٔ مسابقه را در صفحهٔ رویداد بخوانید.
+
+جزئیات کامل در صفحهٔ مسابقه در دسترس است.`,
+    bodyEn: `## About the event
+
+The Tehran Classical Championship runs three sections: **Open**, **Women** and **Juniors under 14**.
+
+- Registration is available on the tournament page until the event starts.
+- On-site dormitory rooms are available in limited numbers.
+- All names, times and amounts in this post are sample content.
+
+> Read the regulations on the tournament page before registering.
+
+Full details are available on the tournament page.`,
+    category: "ANNOUNCEMENTS",
+    coverAsset: "poster-classical-sample.png",
+    publishedOffsetDays: -3,
+  },
+  {
+    slug: "sample-weekly-online-rapid-news",
+    titleFa: "رپید آنلاین هفتگی؛ شروع دور تازه (نمونه)",
+    titleEn: "Weekly online rapid: a new season (sample)",
+    excerpt:
+      "دور تازهٔ رپید آنلاین هفتگی با ورودیهٔ کم و جدول آزاد برگزار می‌شود. این مطلب نمونه است.",
+    bodyFa: `## دور تازهٔ رپید آنلاین
+
+مسابقهٔ **رپید آنلاین هفتگی** برای بازیکنان تازه‌کار و باتجربه در یک جدول آزاد برگزار می‌شود.
+
+1. ثبت‌نام از صفحهٔ مسابقه انجام می‌شود.
+2. مسابقه ساعت ۱۸ به وقت تهران آغاز می‌شود.
+3. نتایج پس از پایان مسابقه در همان صفحه اعلام می‌شود.
+
+این مطلب و همهٔ جزئیات آن نمونه است.`,
+    bodyEn: `## A new online rapid season
+
+The **Weekly Online Rapid** welcomes new and experienced players in a single open section.
+
+1. Register from the tournament page.
+2. The event starts at 18:00 Tehran time.
+3. Results are posted on the same page after the event.
+
+This post and all its details are sample content.`,
+    category: "NEWS",
+    coverAsset: "poster-rapid-sample.png",
+    publishedOffsetDays: -1,
+  },
+];
+
 // ---------------------------------------------------------------------------
 // Date helpers (relative to seed time, in Tehran local time)
 // ---------------------------------------------------------------------------
@@ -1499,6 +1593,78 @@ export async function runSeed(): Promise<void> {
       registrationCount += 1;
     }
 
+    // Featured strip items with active display windows for upcoming events.
+    const featuredStartsAt = new Date(now.getTime() - 86_400_000);
+    const featuredEndsAt = new Date(now.getTime() + 60 * 86_400_000);
+    for (const [index, featured] of FEATURED_SEEDS.entries()) {
+      const tournamentId = tournamentIds.get(featured.tournamentSlug);
+      if (!tournamentId) throw new Error(`Unknown featured tournament ${featured.tournamentSlug}`);
+      const data = {
+        tournamentId,
+        kind: featured.kind,
+        startsAt: featuredStartsAt,
+        endsAt: featuredEndsAt,
+        sortOrder: index,
+      };
+      await prisma.featuredItem.upsert({
+        where: { id: featured.id },
+        create: { id: featured.id, ...data },
+        update: data,
+      });
+    }
+
+    // Sample blog posts with covers uploaded through the selected StorageProvider.
+    for (const blog of BLOG_SEEDS) {
+      const existing = await prisma.blogPost.findUnique({
+        where: { slug: blog.slug },
+        select: { id: true, coverFileId: true, coverFile: { select: { id: true, path: true } } },
+      });
+      const uploaded = await uploadSeedAsset(storage, blog.coverAsset);
+      let coverFileId: string;
+      if (existing?.coverFile) {
+        await removeOldObject(storage, existing.coverFile.path, uploaded.path);
+        await prisma.storedFile.update({
+          where: { id: existing.coverFile.id },
+          data: {
+            kind: "BLOG_COVER",
+            originalName: uploaded.asset.originalName,
+            mime: uploaded.asset.mime,
+            size: uploaded.asset.size,
+            path: uploaded.path,
+          },
+        });
+        coverFileId = existing.coverFile.id;
+      } else {
+        const stored = await prisma.storedFile.create({
+          data: {
+            kind: "BLOG_COVER",
+            originalName: uploaded.asset.originalName,
+            mime: uploaded.asset.mime,
+            size: uploaded.asset.size,
+            path: uploaded.path,
+          },
+          select: { id: true },
+        });
+        coverFileId = stored.id;
+      }
+      const blogData = {
+        titleFa: blog.titleFa,
+        titleEn: blog.titleEn,
+        excerpt: blog.excerpt,
+        bodyFa: blog.bodyFa,
+        bodyEn: blog.bodyEn,
+        coverFileId,
+        category: blog.category,
+        status: "PUBLISHED" as const,
+        publishedAt: tehranDateTime(now, blog.publishedOffsetDays, 10, 0),
+      };
+      if (existing) {
+        await prisma.blogPost.update({ where: { id: existing.id }, data: blogData });
+      } else {
+        await prisma.blogPost.create({ data: { slug: blog.slug, ...blogData } });
+      }
+    }
+
     const counts = await Promise.all([
       prisma.province.count(),
       prisma.city.count(),
@@ -1512,13 +1678,16 @@ export async function runSeed(): Promise<void> {
       prisma.tournamentFile.count(),
       prisma.registration.count(),
       prisma.tournamentResult.count(),
+      prisma.featuredItem.count(),
+      prisma.blogPost.count(),
     ]);
 
     console.log(
       `Seed complete: ${seedData.provinces.length} provinces (${counts[0]} in DB), ${cityCount} cities (${counts[1]} in DB), ` +
         `${counts[2]} users, ${counts[3]} organizers, ${counts[4]} tournaments, ${counts[5]} sections, ${counts[6]} fee rules, ` +
         `${counts[7]} dorm types, ${counts[8]} stored files (${counts[9]} tournament files), ${counts[10]} registrations ` +
-        `(${registrationCount} seeded filler registrations), ${counts[11]} results.`,
+        `(${registrationCount} seeded filler registrations), ${counts[11]} results, ${counts[12]} featured items, ` +
+        `${counts[13]} blog posts.`,
     );
     console.log("Storage provider: " + storage.name + " (seed assets uploaded through StorageProvider)");
     console.log(

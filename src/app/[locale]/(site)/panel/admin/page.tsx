@@ -1,4 +1,4 @@
-import { Coins, LayoutDashboard, ListOrdered, Users } from "lucide-react";
+import { Coins, LayoutDashboard, ListOrdered, Newspaper, Sparkles, Users } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { PanelDenied } from "@/components/panel/panel-states";
@@ -10,7 +10,7 @@ import { formatToman } from "@/lib/money";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("panel");
-  return { title: t("nav.adminMoney") };
+  return { title: t("title") };
 }
 
 export default async function AdminOverviewPage() {
@@ -37,6 +37,8 @@ export default async function AdminOverviewPage() {
     { href: "/panel/admin/tournaments", label: t("nav.adminTournaments"), icon: ListOrdered, hint: "" },
     { href: "/panel/admin/registrations", label: t("nav.adminRegistrations"), icon: LayoutDashboard, hint: "" },
     { href: "/panel/admin/money", label: t("nav.adminMoney"), icon: Coins, hint: formatToman(report.totals.grossToman, locale) },
+    { href: "/panel/admin/featured", label: t("nav.adminFeatured"), icon: Sparkles, hint: "" },
+    { href: "/panel/admin/blog", label: t("nav.adminBlog"), icon: Newspaper, hint: "" },
   ];
 
   return (

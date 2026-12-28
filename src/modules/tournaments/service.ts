@@ -589,6 +589,20 @@ export async function getUpcomingTournamentCards(
   return rows.map((row) => toCardData(row, now));
 }
 
+/** Card data for a bounded set of published, non-past tournaments (used by the featured strip). */
+export async function getTournamentCardsByIds(
+  ids: readonly string[],
+  now: Date = new Date(),
+): Promise<TournamentCardData[]> {
+  const uniqueIds = [...new Set(ids)].filter(Boolean).slice(0, 100);
+  if (uniqueIds.length === 0) return [];
+  const rows = await prisma.tournament.findMany({
+    where: { id: { in: uniqueIds }, status: "PUBLISHED", endsAt: { gte: now } },
+    select: cardSelect(now),
+  });
+  return rows.map((row) => toCardData(row, now));
+}
+
 export type OrganizerProfileData = OrganizerSummary & {
   upcoming: TournamentCardData[];
   past: TournamentCardData[];

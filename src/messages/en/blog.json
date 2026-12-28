@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "listTitle": "Blog",
+    "listDescription": "News, announcements and updates from tchess chess tournaments.",
+    "detailFallback": "Blog post"
+  },
+  "list": {
+    "title": "Blog",
+    "subtitle": "News, announcements and updates from tchess tournaments.",
+    "all": "All",
+    "emptyTitle": "No posts yet",
+    "emptyText": "News and announcements will be published here soon.",
+    "readMore": "Read post",
+    "resultsCount": "{count, plural, one {# post} other {# posts}}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageNumber": "Page {page}",
+    "paginationLabel": "Blog pages"
+  },
+  "category": {
+    "NEWS": "News",
+    "ANNOUNCEMENTS": "Announcements"
+  },
+  "detail": {
+    "backToList": "Back to blog",
+    "publishedOn": "Published on {date}",
+    "fallbackNotice": "This post is not available in English yet and is shown in Persian."
+  },
+  "home": {
+    "title": "Latest from the blog",
+    "subtitle": "Recent news and announcements.",
+    "viewAll": "All blog posts",
+    "empty": "No blog posts have been published yet."
+  }
+}

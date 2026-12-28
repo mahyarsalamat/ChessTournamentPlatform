@@ -59,6 +59,22 @@ export function tehranLocalToUtc(dateIso: string, time: string): Date | null {
   return new Date(guess);
 }
 
+/** Parses an HTML `datetime-local` value (`YYYY-MM-DDTHH:mm`) as Tehran wall-clock time. */
+export function tehranDateTimeInputToIso(value: string): string | null {
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::\d{2})?$/.exec(value.trim());
+  if (!match) return null;
+  const utc = tehranLocalToUtc(match[1], match[2]);
+  return utc ? utc.toISOString() : null;
+}
+
+/** Formats a UTC instant as an HTML `datetime-local` value in Tehran wall-clock time. */
+export function isoToTehranDateTimeInput(value: string | Date): string {
+  const instant = typeof value === "string" ? new Date(value) : value;
+  if (Number.isNaN(instant.getTime())) return "";
+  const local = utcToTehranLocal(instant);
+  return `${local.date}T${local.time}`;
+}
+
 /** Adds whole days to a Gregorian ISO date (`YYYY-MM-DD`) without timezone shifts. */
 export function addIsoDays(dateIso: string, days: number): string {
   const match = DATE_PATTERN.exec(dateIso);

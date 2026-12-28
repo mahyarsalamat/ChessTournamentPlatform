@@ -1,6 +1,6 @@
 "use client";
 
-import { House, Trophy, UserRound, Wallet } from "lucide-react";
+import { House, Newspaper, Trophy, UserRound, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 const links = [
   { href: "/", label: "home", icon: House },
   { href: "/tournaments", label: "tournaments", icon: Trophy },
+  { href: "/blog", label: "blog", icon: Newspaper },
   { href: "/wallet", label: "wallet", icon: Wallet },
   { href: "/profile", label: "profile", icon: UserRound },
 ] as const;
@@ -19,7 +20,7 @@ export function Navigation({ mobile = false }: { mobile?: boolean }) {
     <nav
       aria-label={t("main")}
       className={mobile
-        ? "bottom-nav fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t bg-card px-1 lg:hidden"
+        ? "bottom-nav fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t bg-card px-1 lg:hidden"
         : "hidden gap-1 lg:flex"}
     >
       {links.map(({ href, label, icon: Icon }) => {
