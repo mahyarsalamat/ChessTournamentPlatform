@@ -97,6 +97,84 @@
 - `src/modules/blog/markdown.test.ts` — XSS/script escaping, raw HTML as text, unsafe URL rejection,
   safe links/images, blocks and inline formatting.
 
+### Prompt 8 - Daily chess puzzle
+
+#### A. Data model and pure rules
+- Prisma models: `Puzzle` (`title?`, `startFen`, `solutionMoves` UCI array, `sortOrder`, `activeFrom`,
+  `activeUntil?`), `PuzzleAttempt` (`puzzleId` cascade, anonymous `visitorId`, optional `userId` set-null,
+  `currentStep`, `mistakes`, `hints`, `hintStep?`, `solvedAt?`, unique `[puzzleId, visitorId]`),
+  `PuzzleSettings` singleton (`defaultDurationValue`, `defaultDurationUnit` `HOURS|DAYS`, default 1 day)
+  with `createdAt`/`updatedAt` and indexes on all three. Migration: `20261229010000_puzzles`.
+- `src/modules/puzzles/pgn.ts` (self-contained): multi-game PGN splitting, BOM handling, per-game
+  `parseError`, FEN validation (`invalidFen`, including `SetUp "1"` without FEN), main-line SAN validation
+  via chess.js (`illegalMove`), at least one player move (`noPlayerMove`), comments/variations ignored,
+  `Event` then `White` title fallback (200 chars), UCI solution moves; reports accepted and rejected games
+  with 1-based game numbers.
+- `src/modules/puzzles/schedule.ts` (self-contained): `Asia/Tehran` wall-clock helpers without hard-coded
+  offsets, `nextTehranMidnight`, calendar-day and elapsed-hour durations, import windows in file order,
+  current-puzzle selection (latest active `activeFrom`, tie by `sortOrder`/id; before first / after last
+  loops to the first puzzle), upcoming count (`activeFrom > now`, warning threshold 3), countdown target.
+- `src/modules/puzzles/solver.ts`: reconstructs position from `startFen` + solved prefix, identifies the
+  player color from the side to move, checks UCI moves server-side, requires explicit promotion suffix,
+  auto-applies the stored opponent reply, tracks mistakes/hints/solved state, reveals only the hint's
+  `from` square, and produces a safe view without solution moves. Input schemas in `schemas.ts`.
+
+#### B. Service, APIs and visitor identity
+- `src/modules/puzzles/service.ts`: public home state, admin preview, move/hint transactions, PGN import
+  transaction (only accepted games stored, audit log `PUZZLES_IMPORTED`), admin list with statuses/current
+  id/upcoming warning/solved counts, schedule update, delete, reorder (`PUZZLE_UPDATED`,
+  `PUZZLE_DELETED`, `PUZZLES_REORDERED` audit logs).
+- Public APIs: `POST /api/puzzle/[id]/move` and `POST /api/puzzle/[id]/hint` reject cross-origin requests,
+  set the httpOnly `puzzle_visitor` cookie lazily on writes (32-char random ID, `SameSite=Lax`, 1 year,
+  `Secure` on secure hosts), and never return the solution. Move responses distinguish 200 wrong
+  (`correct: false`, increments mistakes, keeps position), 200 correct (`opponentReply?`, `solved`),
+  400 malformed/illegal move (no state change), 404 missing, 409 already solved; hint returns only
+  `from` and counts once per step.
+- Admin APIs under `/api/panel/admin/puzzles` (`GET`/`POST` multipart `.pgn` up to 2 MB, `[id]`
+  `PATCH`/`DELETE`, `reorder` `POST`) with admin authorization and shared errors.
+- Visitor helpers in `src/modules/puzzles/visitor.ts`; server components read the cookie without setting it.
+
+#### C. UI and assets
+- Home page renders the section inside `#puzzle-slot` as the last element above the footer (hidden when
+  no puzzle exists) with title, subtitle, board and status. `PuzzleWidget` (client) uses dynamically
+  imported `chessground` with locally computed legal destinations, drag/click moves, promotion choice
+  overlay, animated opponent reply, wrong-move try-again state, hint highlight/count, text UCI input
+  with validation, solved message with mistakes, solved count, countdown with `router.refresh()` at zero,
+  and a preview mode without countdown. Board wrapper is `dir="ltr"` with square responsive cells.
+- Self-hosted board CSS copied to `src/app/chessground/`: `chessground.base.css`,
+  `chessground.cburnett.css` (cburnett piece SVGs as data URIs), and authored `chessground.theme.css`
+  using theme tokens for light/dark; all three imported in `src/app/[locale]/layout.tsx`.
+- Admin UI `/panel/admin/puzzles`: PGN upload with accepted/rejected report (game number, reason,
+  detail), upcoming warning when fewer than 3 future puzzles remain, list with status/current badges,
+  start time (Tehran `datetime-local`) + custom duration in hours/days, move up/down reorder, preview
+  link, and delete confirm. Preview page `/panel/admin/puzzles/[id]/preview` reuses the widget.
+  Panel nav and admin overview link to puzzles.
+- Messages: new `puzzle` namespace (fa/en, 31 keys each) registered in `src/lib/i18n/request.ts`; panel
+  `puzzles` keys plus `nav.adminPuzzles` and error keys (`invalidDuration`, `invalidDurationUnit`,
+  `invalidMove`, `noGames`) in both locales.
+
+#### D. Seed and docs
+- `seed-assets/daily-puzzles-sample.pgn` contains five simple valid puzzles (standard start, custom FEN,
+  white and black to move, mate-in-1 and promotion with opponent reply). The seed parses and asserts
+  5 accepted / 0 rejected, schedules them on consecutive Tehran days from the next midnight (1-day
+  durations), and upserts deterministic IDs `seed-puzzle-1..5`; summary logs the count.
+- `reset-demo.ts` deletes `puzzleAttempt` then `puzzle` before users; seed re-creates the five puzzles.
+- `README.md` documents the feature, admin flow, seed, limitations, and records chess asset licenses:
+  chessground GPL-3.0-or-later, cburnett piece artwork GPL-2.0-or-later / CC BY-SA 3.0, chess.js
+  BSD-2-Clause, `@mliebelt/pgn-parser` Apache-2.0. Public demo-guide page remains disabled, so the README
+  serves as the demo guide note.
+
+### Tests added (Vitest, node environment, no DB) - Prompt 8
+- `src/modules/puzzles/pgn.test.ts` - valid game/UCI/title, title fallback, FEN + side to move, comments
+  and variations ignored, multiple games with mixed rejections, malformed chunk, BOM/empty, SetUp without
+  FEN.
+- `src/modules/puzzles/schedule.test.ts` - Tehran midnight boundaries, calendar days/hours, import
+  windows, selection before/between/overlap/after-loop/open-ended/empty, upcoming count, countdown.
+- `src/modules/puzzles/solver.test.ts` - correct moves/opponent replies, odd/even solution endings,
+  wrong move mistakes, illegal/malformed no-op, white/black promotion and required suffix, castling,
+  already solved, hint counting per step, safe view without solution moves.
+- `src/modules/puzzles/schemas.test.ts` - move normalization, schedule validation, reorder uniqueness.
+
 ## Not done
 
 - **Remote deployment and live smoke test were not run:** the Vercel CLI is not installed in this
@@ -107,6 +185,12 @@
 - Service worker/install prompt/offline behavior were not verified in a real browser during this session.
 - No push notifications (intentionally out of scope) and no automatic chess-results reading,
   recommendations or subscriptions (unchanged limitations).
+- **Prompt 8 remote deployment and live smoke test were not run:** the Vercel CLI is not installed and
+  `VERCEL_TOKEN` / `BLOB_READ_WRITE_TOKEN` are unset, so no redeploy or `scripts/smoke.sh` against Vercel
+  was attempted; the production build and local HTTP smoke were run instead.
+- Puzzle board interactions (drag/click, promotion overlay, hint pulse, countdown refresh) were verified
+  by unit tests, build and API/HTML checks rather than an automated real-browser test; admin puzzle CRUD
+  was verified via HTTP against the local production server.
 
 ## Local verification performed
 
@@ -120,12 +204,40 @@
   returned 404 and the seeded item click returned 200 `{ ok: true }`; unauthenticated
   `/api/panel/admin/featured` returned 401.
 
+### Prompt 8 local verification
+- `npm.cmd run db:migrate` applied `20261229010000_puzzles`; `prisma migrate status` reports all 9
+  migrations applied and the database schema up to date.
+- `npm.cmd run db:seed` ran twice; both runs logged the same counts including `5 puzzles`.
+- `npm.cmd run check:messages`, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run test`
+  (39 files / 264 tests) and `npm.cmd run build` all passed.
+- Local production server on `127.0.0.1:3100`: `/api/health` 200; `/fa` and `/en` home 200 and render
+  the puzzle section/board (also with visitor attempt solved state); HTML contains no `solutionMoves` or
+  sample solution move `h5f7`.
+- Visitor flow via cookie jar: wrong legal move returned 200 `correct:false, mistakes:1`; hint returned
+  `from:"e2", hints:1`; correct moves returned forced opponent replies; illegal/missing-promotion-suffix
+  moves returned 400 `illegalMove`; promotion `f7f8q` solved with reply `a8a7`; solved puzzle repeats
+  returned 409 `alreadySolved`; solved count updated.
+- `scripts/smoke.sh http://127.0.0.1:3100` (Git Bash): `/api/health`, `/fa`, `/en`, `/fa/tournaments`,
+  `/en/tournaments` passed; the `/fa/wallet` login-redirect check failed before reaching the later
+  steps (pre-existing behavior: `wallet`/`registrations` wrap `requireUser` in a Suspense boundary, so
+  Next.js 16 streams HTTP 200 with `<meta http-equiv="refresh" content="1;url=/fa/login?next=...">`
+  instead of a 3xx; both pages were untouched by this step). The remaining checks were run manually and
+  pass: `/api/payments/callback` 303, tournament detail
+  `/fa/tournaments/tehran-classical-championship-sample` 200.
+- Admin flow with `admin_demo` session: unauthenticated `/api/panel/admin/puzzles` returned 401;
+  `GET` listed 5 seeded puzzles (`currentId: seed-puzzle-1`, `upcomingCount: 5`, no warning); multipart
+  upload of a mixed 2-game PGN returned 201 with 1 accepted / 1 rejected (`invalidFen`), stored only the
+  accepted puzzle, then `PATCH` schedule and `DELETE` succeeded; wrong extension returned 400
+  `UNSUPPORTED_TYPE`; admin page and preview page returned 200 in fa/en (missing preview shows the panel
+  not-found UI).
+
 ## Commands
 
 ```powershell
 npm.cmd run lint            # ESLint, zero warnings
 npm.cmd run typecheck       # next typegen + tsc --noEmit
-npm.cmd run test            # Vitest (35 files, 226 tests)
+npm.cmd run test            # Vitest (39 files, 264 tests)
+npm.cmd run db:seed         # idempotent seed (includes 5 sample puzzles)
 npm.cmd run check:messages  # fa/en message key parity
 npm.cmd run build           # production build
 npm.cmd run icons:generate  # regenerate PWA icons (needs local Chrome/Edge), already run
@@ -133,7 +245,7 @@ npm.cmd run icons:generate  # regenerate PWA icons (needs local Chrome/Edge), al
 
 ## Environment variables
 
-No new environment variables were added. Existing variables used by this feature:
+Prompt 8 added no new environment variables. Existing variables used by this feature:
 `APP_URL` (sitemap/robots/manifest metadata), `DATABASE_URL` / `DIRECT_URL` (migration, seed, runtime),
 and storage variables for seeded blog covers (`STORAGE_PROVIDER`, `UPLOAD_DIR`, `BLOB_READ_WRITE_TOKEN`,
 `BLOB_ACCESS`).
@@ -152,6 +264,13 @@ and storage variables for seeded blog covers (`STORAGE_PROVIDER`, `UPLOAD_DIR`, 
 - Seed blog covers are sample poster assets; a missing `seed-assets` file would fail the seed as before.
 - `/sitemap.xml` is a statically generated route (existing behavior); dynamic tournaments/organizers/blog
   posts are read at build time, so content published after a build appears only after a rebuild/redeploy.
+- Puzzle progress is anonymous and cookie-based (`puzzle_visitor`); clearing cookies allows a fresh
+  attempt, and the solved count counts solved visitor attempts for that puzzle. Countdown relies on the
+  browser clock, refreshes once when it reaches zero, and is hidden for open-ended or looped puzzles.
+- The batch default puzzle duration is stored in `PuzzleSettings` (1 day) but has no admin settings UI;
+  admins can edit each puzzle's schedule/duration individually. Puzzle creation is PGN import only.
+- Chessground is GPL-3.0-or-later and the bundled cburnett piece set is GPL-2.0-or-later / CC BY-SA 3.0;
+  redistributing the combined application must respect those licenses (see README).
 
 ## Versions
 
@@ -161,4 +280,6 @@ and storage variables for seeded blog covers (`STORAGE_PROVIDER`, `UPLOAD_DIR`, 
 - **No dependencies added or removed** for Prompt 6; Markdown rendering and sanitization are in-repo
   (`src/modules/blog/markdown.ts`), the service worker is hand-written (`public/sw.js`), and PWA icons
   come from the committed `scripts/generate-icons.mjs` script.
-- Database migration: `20261229000000_featured_blog`
+- Database migration: `20261229000000_featured_blog` (Prompt 6); `20261229010000_puzzles` (Prompt 8)
+- Prompt 8 added: `chess.js@1.4.0` (BSD-2-Clause), `@mliebelt/pgn-parser@1.6.0` (Apache-2.0),
+  `chessground@9.2.1` (GPL-3.0-or-later; cburnett piece set GPL-2.0-or-later / CC BY-SA 3.0)

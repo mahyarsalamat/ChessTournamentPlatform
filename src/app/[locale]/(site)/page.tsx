@@ -3,6 +3,7 @@ import { CalendarDays, Search } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { BlogCard } from "@/components/blog/blog-card";
 import { FeaturedStrip } from "@/components/featured/featured-strip";
+import { PuzzleWidget } from "@/components/puzzle/puzzle-widget";
 import { TournamentCard } from "@/components/tournaments/tournament-card";
 import { getCalendar } from "@/lib/calendar";
 import { formatDate } from "@/lib/dates";
@@ -12,6 +13,8 @@ import { SITE_NAME } from "@/lib/site";
 import { HOME_BLOG_COUNT } from "@/modules/blog/schemas";
 import { getLatestBlogPosts } from "@/modules/blog/service";
 import { getFeaturedStrip } from "@/modules/featured/service";
+import { getHomePuzzleState } from "@/modules/puzzles/service";
+import { readPuzzleVisitorId } from "@/modules/puzzles/visitor";
 import { getUpcomingTournamentCards } from "@/modules/tournaments/service";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,14 +29,20 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [t, tBlog] = await Promise.all([getTranslations("home"), getTranslations("blog")]);
+  const [t, tBlog, tPuzzle] = await Promise.all([
+    getTranslations("home"),
+    getTranslations("blog"),
+    getTranslations("puzzle"),
+  ]);
   const locale = await getLocale();
   const calendar = await getCalendar(locale);
   const now = new Date();
-  const [upcoming, featured, blogPosts] = await Promise.all([
+  const visitorId = await readPuzzleVisitorId();
+  const [upcoming, featured, blogPosts, puzzle] = await Promise.all([
     getUpcomingTournamentCards(6, now),
     getFeaturedStrip(now),
     getLatestBlogPosts(HOME_BLOG_COUNT, now),
+    getHomePuzzleState(visitorId, now),
   ]);
   const featuredKindByTournament = new Map(featured.map((item) => [item.tournament.id, item.kind]));
 
@@ -157,7 +166,22 @@ export default async function Home() {
       </section>
 
       {/* Puzzle widget slot: must stay the last element above the layout footer. */}
-      <div id="puzzle-slot" />
+      <div id="puzzle-slot" className="min-w-0 scroll-mt-4">
+        {puzzle && (
+          <section className="min-w-0 space-y-5" aria-labelledby="daily-puzzle-title">
+            <div className="space-y-1">
+              <h2 id="daily-puzzle-title" className="text-2xl font-bold">
+                {tPuzzle("title")}
+              </h2>
+              <p className="text-sm text-muted-foreground">{tPuzzle("subtitle")}</p>
+            </div>
+            <PuzzleWidget
+              key={`${puzzle.id}-${puzzle.activeFrom}-${puzzle.fen}-${puzzle.solved ? "solved" : "open"}`}
+              puzzle={puzzle}
+            />
+          </section>
+        )}
+      </div>
     </div>
   );
 }

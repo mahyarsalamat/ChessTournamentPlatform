@@ -1,0 +1,39 @@
+{
+  "title": "معمای شطرنج روز",
+  "subtitle": "هر روز یک تاکتیک تازه؛ حرکت برنده را پیدا کنید!",
+  "titleFallback": "معمای روز",
+  "mistakes": "اشتباه‌ها: {count}",
+  "hints": "راهنماها: {count}",
+  "solvedCount": "حل‌شده‌ها: {count}",
+  "boardLabel": "تختهٔ معمای شطرنج روز",
+  "promotionTitle": "مهرهٔ ارتقا را انتخاب کنید",
+  "promotion": {
+    "q": "وزیر",
+    "r": "رخ",
+    "b": "فیل",
+    "n": "اسب"
+  },
+  "promotionCancel": "انصراف",
+  "colors": {
+    "w": "سفید",
+    "b": "سیاه"
+  },
+  "status": {
+    "yourTurn": "نوبت حرکت: {color}",
+    "checking": "در حال بررسی حرکت…",
+    "tryAgain": "حرکت نادرست بود. دوباره تلاش کنید."
+  },
+  "solvedMessage": "معما با {mistakes} اشتباه حل شد.",
+  "hintFrom": "راهنما: مهرهٔ خانهٔ {square} را حرکت دهید.",
+  "hintButton": "راهنما",
+  "hintLoading": "در حال گرفتن راهنما…",
+  "moveInputLabel": "حرکت خود را وارد کنید",
+  "moveInputPlaceholder": "e2e4",
+  "moveSubmit": "بازی",
+  "invalidMove": "این حرکت در این حالت مجاز نیست.",
+  "networkError": "خطایی رخ داد. دوباره تلاش کنید.",
+  "previewNotice": "پیش‌نمایش مدیر — این تلاش‌ها مثل بازدیدکنندهٔ عادی ثبت می‌شوند.",
+  "countdownLabel": "زمان باقی‌ماندهٔ این معما",
+  "countdownDays": "{days} روز",
+  "countdownSoon": "در حال رفتن به معمای بعدی…"
+}

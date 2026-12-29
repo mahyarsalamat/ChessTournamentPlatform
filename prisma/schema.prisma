@@ -58,6 +58,11 @@ enum BlogStatus {
   PUBLISHED
 }
 
+enum PuzzleDurationUnit {
+  HOURS
+  DAYS
+}
+
 enum TournamentFileRole {
   REGULATIONS
   SCHEDULE
@@ -112,6 +117,7 @@ model User {
   wallet        Wallet?
   payments      Payment[]
   auditLogs     AuditLog[]
+  puzzleAttempts PuzzleAttempt[]
   createdAt     DateTime       @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime       @updatedAt @db.Timestamptz(3)
 
@@ -540,6 +546,59 @@ model BlogPost {
   @@index([category, status, publishedAt])
   @@index([publishedAt])
   @@index([createdAt])
+}
+
+// Daily chess puzzles. Scheduling is computed on read from activeFrom/activeUntil;
+// no background job changes which puzzle is current. Solutions stay server-side.
+model Puzzle {
+  id            String          @id @default(cuid())
+  title         String?
+  startFen      String
+  solutionMoves String[]
+  sortOrder     Int             @default(0)
+  activeFrom    DateTime        @db.Timestamptz(3)
+  activeUntil   DateTime?       @db.Timestamptz(3)
+  attempts      PuzzleAttempt[]
+  createdAt     DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime        @updatedAt @db.Timestamptz(3)
+
+  @@index([activeFrom, activeUntil])
+  @@index([sortOrder])
+  @@index([createdAt])
+}
+
+// One anonymous visitor's progress on one puzzle. visitorId comes from an
+// httpOnly cookie; userId is attached when the visitor is signed in.
+model PuzzleAttempt {
+  id          String    @id @default(cuid())
+  puzzleId    String
+  puzzle      Puzzle    @relation(fields: [puzzleId], references: [id], onDelete: Cascade)
+  visitorId   String
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  currentStep Int       @default(0)
+  mistakes    Int       @default(0)
+  hints       Int       @default(0)
+  hintStep    Int?
+  solvedAt    DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@unique([puzzleId, visitorId])
+  @@index([puzzleId, solvedAt])
+  @@index([visitorId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// Singleton row (`id = "default"`) holding the default duration used when a
+// PGN batch is imported, and the default period used elsewhere.
+model PuzzleSettings {
+  id                   String              @id @default("default")
+  defaultDurationValue Int                 @default(1)
+  defaultDurationUnit  PuzzleDurationUnit  @default(DAYS)
+  createdAt            DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime            @updatedAt @db.Timestamptz(3)
 }
 
 // Database-backed sliding-window counters. Serverless instances share no memory.

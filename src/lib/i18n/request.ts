@@ -8,7 +8,7 @@ import { TIME_ZONE } from "../dates";
 const localeSchema = z.enum(routing.locales);
 const namespaces = [
   "common", "nav", "home", "auth", "profile", "tournaments", "registration", "wallet", "panel", "errors",
-  "organizers", "entry", "blog",
+  "organizers", "entry", "blog", "puzzle",
 ] as const;
 
 export default getRequestConfig(async ({ locale: override }) => {

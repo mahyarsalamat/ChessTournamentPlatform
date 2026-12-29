@@ -1,0 +1,57 @@
+[Event "Scholar's Mate"]
+[Site "seed"]
+[Date "2026.12.29"]
+[Round "1"]
+[White "Puzzle"]
+[Black "Puzzle"]
+[Result "1-0"]
+
+1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0
+
+[Event "Back-rank mate"]
+[Site "seed"]
+[Date "2026.12.29"]
+[Round "2"]
+[White "Puzzle"]
+[Black "Puzzle"]
+[Result "1-0"]
+[SetUp "1"]
+[FEN "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1"]
+
+1. Rd8# 1-0
+
+[Event "Queen mate on the back rank"]
+[Site "seed"]
+[Date "2026.12.29"]
+[Round "3"]
+[White "Puzzle"]
+[Black "Puzzle"]
+[Result "0-1"]
+[SetUp "1"]
+[FEN "3q2k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1"]
+
+1... Qd1# 0-1
+
+[Event "Promote with check"]
+[Site "seed"]
+[Date "2026.12.29"]
+[Round "4"]
+[White "Puzzle"]
+[Black "Puzzle"]
+[Result "1-0"]
+[SetUp "1"]
+[FEN "k7/5P2/8/8/8/8/8/7K w - - 0 1"]
+
+1. f8=Q+ Ka7 1-0
+
+[Event "Capture the queen with mate"]
+[Site "seed"]
+[Date "2026.12.29"]
+[Round "5"]
+[White "Puzzle"]
+[Black "Puzzle"]
+[Result "1-0"]
+[SetUp "1"]
+[FEN "3q2k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1"]
+
+1. Rxd8# 1-0

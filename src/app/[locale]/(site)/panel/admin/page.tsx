@@ -1,4 +1,4 @@
-import { Coins, LayoutDashboard, ListOrdered, Newspaper, Sparkles, Users } from "lucide-react";
+import { Coins, LayoutDashboard, ListOrdered, Newspaper, Puzzle, Sparkles, Users } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { PanelDenied } from "@/components/panel/panel-states";
@@ -39,6 +39,7 @@ export default async function AdminOverviewPage() {
     { href: "/panel/admin/money", label: t("nav.adminMoney"), icon: Coins, hint: formatToman(report.totals.grossToman, locale) },
     { href: "/panel/admin/featured", label: t("nav.adminFeatured"), icon: Sparkles, hint: "" },
     { href: "/panel/admin/blog", label: t("nav.adminBlog"), icon: Newspaper, hint: "" },
+    { href: "/panel/admin/puzzles", label: t("nav.adminPuzzles"), icon: Puzzle, hint: "" },
   ];
 
   return (

@@ -18,6 +18,8 @@ import {
 } from "../src/lib/uploads.ts";
 import { DEMO_ADMIN_USERNAME, DEMO_PASSWORD, DEMO_PLAYER_USERNAME } from "../src/lib/demo-accounts.ts";
 import { createStorageProvider, type StorageProvider } from "../src/providers/storage/index.ts";
+import { parsePuzzlePgn } from "../src/modules/puzzles/pgn.ts";
+import { computePuzzleImportWindows, nextTehranMidnight } from "../src/modules/puzzles/schedule.ts";
 
 type SeedCity = [nameFa: string, nameEn: string, lat: number, lng: number];
 type SeedProvince = {
@@ -1665,6 +1667,39 @@ export async function runSeed(): Promise<void> {
       }
     }
 
+    // Daily chess puzzles: the sample PGN has five simple puzzles, scheduled
+    // on consecutive Tehran days starting at the next midnight.
+    const puzzlePgn = readFileSync(path.join(assetsDir, "daily-puzzles-sample.pgn"), "utf8");
+    const puzzleReport = parsePuzzlePgn(puzzlePgn);
+    if (puzzleReport.accepted.length !== 5 || puzzleReport.rejected.length !== 0) {
+      throw new Error(
+        `Expected 5 valid sample puzzles, got ${puzzleReport.accepted.length} accepted and ${puzzleReport.rejected.length} rejected`,
+      );
+    }
+    const puzzleWindows = computePuzzleImportWindows(
+      puzzleReport.accepted.length,
+      nextTehranMidnight(now),
+      1,
+      "DAYS",
+    );
+    for (const [index, puzzle] of puzzleReport.accepted.entries()) {
+      const window = puzzleWindows[index]!;
+      const puzzleData = {
+        title: puzzle.title,
+        startFen: puzzle.startFen,
+        solutionMoves: puzzle.solutionMoves,
+        sortOrder: index,
+        activeFrom: window.activeFrom,
+        activeUntil: window.activeUntil,
+      };
+      const id = `seed-puzzle-${index + 1}`;
+      await prisma.puzzle.upsert({
+        where: { id },
+        create: { id, ...puzzleData },
+        update: puzzleData,
+      });
+    }
+
     const counts = await Promise.all([
       prisma.province.count(),
       prisma.city.count(),
@@ -1680,6 +1715,7 @@ export async function runSeed(): Promise<void> {
       prisma.tournamentResult.count(),
       prisma.featuredItem.count(),
       prisma.blogPost.count(),
+      prisma.puzzle.count(),
     ]);
 
     console.log(
@@ -1687,7 +1723,7 @@ export async function runSeed(): Promise<void> {
         `${counts[2]} users, ${counts[3]} organizers, ${counts[4]} tournaments, ${counts[5]} sections, ${counts[6]} fee rules, ` +
         `${counts[7]} dorm types, ${counts[8]} stored files (${counts[9]} tournament files), ${counts[10]} registrations ` +
         `(${registrationCount} seeded filler registrations), ${counts[11]} results, ${counts[12]} featured items, ` +
-        `${counts[13]} blog posts.`,
+        `${counts[13]} blog posts, ${counts[14]} puzzles.`,
     );
     console.log("Storage provider: " + storage.name + " (seed assets uploaded through StorageProvider)");
     console.log(

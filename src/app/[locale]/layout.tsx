@@ -14,6 +14,9 @@ import { SITE_NAME } from "@/lib/site";
 import { ThemeScript } from "@/components/theme-toggle";
 import { palette } from "@/lib/theme";
 import "../globals.css";
+import "../chessground/chessground.base.css";
+import "../chessground/chessground.cburnett.css";
+import "../chessground/chessground.theme.css";
 
 const vazirmatn = localFont({
   src: [

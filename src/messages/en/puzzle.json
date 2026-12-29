@@ -1,0 +1,39 @@
+{
+  "title": "Daily Chess Puzzle",
+  "subtitle": "One fresh tactic every day. Find the winning move!",
+  "titleFallback": "Daily puzzle",
+  "mistakes": "Mistakes: {count}",
+  "hints": "Hints: {count}",
+  "solvedCount": "Solved: {count}",
+  "boardLabel": "Daily chess puzzle board",
+  "promotionTitle": "Choose a promotion piece",
+  "promotion": {
+    "q": "Queen",
+    "r": "Rook",
+    "b": "Bishop",
+    "n": "Knight"
+  },
+  "promotionCancel": "Cancel",
+  "colors": {
+    "w": "White",
+    "b": "Black"
+  },
+  "status": {
+    "yourTurn": "{color} to move",
+    "checking": "Checking your move…",
+    "tryAgain": "Wrong move. Try again."
+  },
+  "solvedMessage": "Puzzle solved with {mistakes} mistakes.",
+  "hintFrom": "Hint: move the piece on {square}.",
+  "hintButton": "Hint",
+  "hintLoading": "Getting hint…",
+  "moveInputLabel": "Enter your move",
+  "moveInputPlaceholder": "e2e4",
+  "moveSubmit": "Play",
+  "invalidMove": "That move is not legal here.",
+  "networkError": "Something went wrong. Please try again.",
+  "previewNotice": "Admin preview — attempts are recorded like a normal visitor's.",
+  "countdownLabel": "Time left for this puzzle",
+  "countdownDays": "{days} d",
+  "countdownSoon": "Switching to the next puzzle…"
+}
